@@ -26,6 +26,12 @@ DialogMenu 在一个插件中提供 Minecraft Dialog 菜单和资源包全屏演
 | [![DialogMenu 首领介绍：夜巡者背景、战斗建议与奖励](docs/images/boss-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/boss-menu.png) | [![DialogMenu 任务列表：分类筛选、任务详情、进度与奖励](docs/images/quest-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-menu.png) |
 | 背景故事、战斗建议与奖励 | 分类、分页与任务进度 |
 
+| 贴图菜单与环绕镜头 | 贴图菜单与路线镜头 |
+| :---: | :---: |
+| ![原生 Dialog：材质选择、标签切换、应用、放弃、重置与关闭](docs/images/camera-orbit.gif) | ![原生 Dialog：移动路线、翻页与 ESC 恢复视角](docs/images/camera-path.gif) |
+
+以上 GIF 录自对应版本的原版客户端。面板使用 Blockbench 正式 GUI 贴图，包含材质图标和选中状态；无需客户端模组。示例选择仅保留在本次菜单中，建筑操作可通过 YAML 动作接入。
+
 ## 可以制作什么
 
 | 场景 | 功能 |
@@ -49,6 +55,7 @@ Dialog 菜单使用配置中的原始画布尺寸。显示不全时，可在 Min
 | 首领演示 | `/dmenu open demo-boss` | 首领介绍、难度选择与进入确认 |
 | 全屏演示 | `/dmenu open demo-fullscreen` | 本地黄色光标、四角按钮、点击与返回 Dialog；先配置 fullscreen.yml |
 | 任务演示 | `/dmenu open demo-quests` | 任务分类、分页、详情与模拟领取 |
+| 环绕／路线镜头 | `/dmenu open demo-camera` / `/dmenu open demo-camera-path` | 带贴图的建筑外观示例、材质选择、翻页与自动镜头 |
 
 这些示例都能复制、改名和修改。首领确认不会自动召唤首领；任务演示不读取真实任务进度，也不发放物品或货币奖励。实际玩法可以通过按钮动作接入自己的插件。
 
@@ -56,7 +63,7 @@ Dialog 菜单使用配置中的原始画布尺寸。显示不全时，可在 Min
 
 ## 安装
 
-**DialogMenu 0.2.9** 面向 **Paper / 原版客户端 26.3**，使用 Java 25 构建并运行服务器，主源码输出 Java 21 字节码。菜单皮肤需要配套资源包，玩家使用原版客户端即可；旧的 1.21.11 / 26.2 验证记录见[历史兼容记录](docs/development/PAPER-1.21.11.md)。
+**DialogMenu 0.2.10** 面向 **Paper / 原版客户端 26.3**，使用 Java 25 构建并运行服务器，主源码输出 Java 21 字节码。菜单皮肤需要配套资源包，玩家使用原版客户端即可；旧的 1.21.11 / 26.2 验证记录见[历史兼容记录](docs/development/PAPER-1.21.11.md)。
 
 源码为 Java，共享库 Keystone 已打包在插件内。全屏通过匹配 26.3 的 NMS 和资源包实现，不需要额外全屏插件或 TorakaHud。现有菜单升级前必须在第一个配置项补上 `MenuType: dialog`；Version 3 全局 config.yml 不加该字段。具体测试边界见[发布验证](RELEASE-VALIDATION.md)。
 
@@ -67,7 +74,7 @@ Dialog 菜单使用配置中的原始画布尺寸。显示不全时，可在 Min
 
 发布版 0.1.20 及更早版本仍需另下载同版本资源包并手动合入。完整的自动安装目录、冲突处理和发送配置见[资源包指南](docs/wiki/resource-pack.md)。
 
-首次安装会生成默认配置和七个示例菜单。全屏资源内置于同一个 JAR，首次使用前在 fullscreen.yml 填写可访问的基础 URL，见[全屏安装步骤](docs/guides/FULLSCREEN.md)。已有配置会保留，修改后可用 `/dmenu check` 检查，再用 `/dmenu reload` 应用；检查失败时继续使用上一份有效配置。
+首次安装会生成默认配置和配套示例菜单。全屏资源内置于同一个 JAR，首次使用前在 fullscreen.yml 填写可访问的基础 URL，见[全屏安装步骤](docs/guides/FULLSCREEN.md)。已有配置会保留，修改后可用 `/dmenu check` 检查，再用 `/dmenu reload` 应用；检查失败时继续使用上一份有效配置。
 
 ## 写一个菜单
 

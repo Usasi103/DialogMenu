@@ -3,7 +3,9 @@ The fixed-camera sampling design was studied in ArcMenu (commit
 and uses the shared DialogMenu action API.
 Its single-space TextDisplay rectangle calibration uses the constants and
 transformation from ArcMenu / FluxUI, retained only for the legacy comparison mode.
-No third-party artwork is included.
+The camera-menu GUI cube icons are derived from vanilla Minecraft block textures.
+They are GUI artwork, not replacement item/block textures. Minecraft assets remain
+owned by Mojang/Microsoft; no source client JAR is distributed.
 
 The local-cursor shader and view-angle mapping were independently implemented.
 The public resource pack uses vanilla Minecraft 26.3 shaders as its base.

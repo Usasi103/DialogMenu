@@ -506,11 +506,22 @@ public final class DialogCanvas {
                     continue;
                 }
                 result.append(space(label.x()));
-                Component text =
-                        label.text().component().colorIfAbsent(TextColor.color(label.color()));
+                MeasuredText measured = label.text();
                 if (label.action() != null) {
-                    text = interactive(text, label.action());
+                    // Apply actions before native CJK positioning adds its off-screen advances.
+                    measured =
+                            new MeasuredText(
+                                    measured.glyphs().stream()
+                                            .map(
+                                                    glyph ->
+                                                            new MeasuredGlyph(
+                                                                    interactive(
+                                                                            glyph.component(),
+                                                                            label.action()),
+                                                                    glyph.advance()))
+                                            .toList());
                 }
+                Component text = measured.component().colorIfAbsent(TextColor.color(label.color()));
                 result.append(text);
                 result.append(space(-label.x() - label.text().advance()));
             }

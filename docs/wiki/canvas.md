@@ -36,11 +36,11 @@ Canvas:
 | 字段 | 默认 | 范围 / 用途 |
 | --- | --- | --- |
 | Width | 552 | 整数，180–960 像素 |
-| Rows | 20 | 整数，8–28 行；每行 9 像素 |
+| Rows | 20 | 整数，8–32 行；每行 9 像素 |
 | Background | panel | 当前 Skin 中的内置贴图名；none 表示无背景 |
-| HideFocusOutline | true | 仅 Width 552 且 Rows 20 时可为 true |
+| HideFocusOutline | true | Width 552 且 Rows 20/32 时可为 true |
 
-默认画布为 **552 × 180 像素**。自定义尺寸时设置 HideFocusOutline: false。背景贴图必须放得下，改变 Width / Rows 不会把 panel 拉伸缩放。
+默认画布为 **552 × 180 像素**。其他尺寸设置 HideFocusOutline: false。背景贴图必须放得下，改变 Width / Rows 不会把 panel 拉伸缩放。
 
 例如小画布配置片段：
 
@@ -87,8 +87,10 @@ canvas 没有自动的左侧导航，也没有底部原生关闭按钮。翻页�
 
 ## 焦点框和客户端尺寸
 
-焦点框隐藏依赖配套 gui 着色器的几何匹配，并不能按菜单 ID 识别。其默认区域为 576 × 188；其他同位置、同尺寸白线也可能匹配。
+焦点框隐藏依赖配套 gui 着色器的几何匹配，并不能按菜单 ID 识别。其支持区域为 576 × 188/296；其他同位置、同尺寸白线也可能匹配。
 
-修改画布尺寸时关闭 HideFocusOutline，并注意客户端 GUI 缩放。页面裁切时先把 GUI 缩放调小；增加 Rows 不会自动扩大玩家窗口。
+使用其他画布尺寸时关闭 HideFocusOutline，并注意客户端 GUI 缩放。页面裁切时先把 GUI 缩放调小；增加 Rows 不会自动扩大玩家窗口。
 
 下一步：[元素和图片字段](elements.md) · [变量与条件](variables.md)
+
+位图 `sprite` 可设置 `Actions`，整块图像及对应行网格共享点击动作；未设置动作时只绘制。每页最多 128 个元素。32 行自动镜头面板示例见 [CAMERA.md](../guides/CAMERA.md)。

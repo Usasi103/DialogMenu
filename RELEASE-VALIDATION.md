@@ -1,5 +1,16 @@
 # DialogMenu 公开版验证记录
 
+## 0.2.10 · 2026-11-04
+
+- 完整格式／构建、223 项 JUnit、同源码完整／瘦身 JAR 对照与部署调用方 API 检查通过，后两项为 0 problem(s)。目标保持 Paper 26.3 build142，主源码 Java21 字节码。
+- 44 项目标 Paper 协议断言通过，包含客户端展示模式、ESC／停用恢复、外部接管、真实模式／位置／背包保留。预期坏配置重载错误按原字节保留并取消重载。
+- Blockbench 5.2.2 正式绘制／导出并重新打开核验，按确认稿提供 384×576 GUI，以 192×288 逻辑尺寸显示。关闭按钮按用户追加要求使用原视频深灰立体边与细白 X；115 份字体切片均不超过 256×256，独立 GUI 字体只用于菜单。
+- 匹配原版客户端、1440×900、GUI2 实际加载最终资源；单测覆盖12种材质；实机验证橡木／白桦／随机材质切换、应用／放弃／重置、部件／范围、标签翻页、镜头会话连续及 X／ESC 恢复。使用外部辅助程序调用原生 Screen API 并读 GPU 帧缓冲；不冒充人工输入。README 的两份 GIF 来自对应版本帧缓冲，没有叠加 GUI。
+- 本机 Oracle25.0.4.1 与 Temurin25.0.5 默认 JIT 发生客户端进程 0xc0000005；隔离客户端使用 Temurin25.0.5 `-Xint` 完成，生产构建／服务端仍用现有 JDK。取帧改为直接 GPU buffer readback，避免 Minecraft 截图逐像素路径的额外开销。离线验证的认证401／Realms／联网失败另行记录。第三方光影、多人压力和其他客户端版本未覆盖。
+- PASS: original Minecraft 26.3 codec decoded 714 providers in 43 fonts; references resolve; two client Unihex providers; no CJK atlas/archive.
+- 清理／保留：替换原有两份简易镜头演示，删除生成器废弃分支；保留原皮肤与已有字体，以及两版各自的解析／HUD／衣帽间边界。新增 sprite 动作与高画布有实际菜单调用；生成器只读取 Blockbench 导出图，不重绘正式美术。原有未跟踪 Keystone0.3.4 JAR 保留、不提交。
+- 最终 JAR、统一资源包、镜头菜单 ZIP 与 SHA256SUMS.txt 同份核验；远端和安装记录位于服务器外 release-v0.2.10。目标 test_server 原先停止，安装后保持停止；未宣称目标服已加载。
+
 ## 0.2.9 · 2026-11-04
 
 - Paper 26.3 build 142 beta、Java 25、Java 21 字节码；完整构建、220 项 JUnit、瘦身检查和部署调用方 API 检查通过，后两项均为 0 problem(s)。

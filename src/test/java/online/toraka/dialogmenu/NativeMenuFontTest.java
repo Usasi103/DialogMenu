@@ -11,6 +11,25 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.junit.jupiter.api.Test;
 
 class NativeMenuFontTest {
+
+    @Test
+    void adjacentChineseButtonsNeverGivePositioningSpacesClickActions() {
+        DialogCanvas canvas =
+                new DialogCanvas(action -> DialogClicks.custom(Key.key("test", action)));
+        canvas.button(10, 3, DialogCanvas.CONTROL, "概览", "overview");
+        canvas.button(140, 3, DialogCanvas.CONTROL, "外观", "appearance");
+        var leaves = leaves(canvas.build());
+        assertTrue(leaves.stream().anyMatch(leaf -> NativeMenuFont.POSITION.equals(leaf.font())));
+        assertTrue(
+                leaves.stream()
+                        .filter(leaf -> NativeMenuFont.POSITION.equals(leaf.font()))
+                        .allMatch(leaf -> leaf.clickEvent() == null));
+        assertTrue(
+                leaves.stream()
+                        .filter(leaf -> NativeMenuFont.FONT.equals(leaf.font()))
+                        .allMatch(leaf -> leaf.clickEvent() != null));
+    }
+
     static java.util.List<TextComponent> leaves(Component component) {
         var result = new java.util.ArrayList<TextComponent>();
         leaves(component, Style.empty(), result);

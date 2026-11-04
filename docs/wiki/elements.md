@@ -13,8 +13,8 @@
 | VisibleWhen | 可省略 | 条件，如 difficulty=hard、"level>=30"，或条件列表；见 [条件语法](variables.md) |
 | SelectedWhen | 可省略 | 选中条件 |
 | SelectedSprite | 可省略 | 选中时替换的内置贴图，尺寸必须与原贴图相同；可调宽度的按钮会把它拼成同一宽度，见下方 button |
-| Permission | 可省略 | button 点击权限；不使元素隐藏 |
-| Actions | button 必填，最多 64 条 | [动作参考](actions.md) |
+| Permission | 可省略 | 可点击元素的权限；不使元素隐藏 |
+| Actions | button 必填、位图 sprite 可选，最多 64 条 | [动作参考](actions.md) |
 
 配置只应使用对应类型有意义的字段。sprite 不绘制 Text，text 不使用 Sprite，Permission 对非按钮不提供可见性控制。
 

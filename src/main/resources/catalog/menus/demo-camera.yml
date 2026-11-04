@@ -1,79 +1,2200 @@
 MenuType: dialog
-# /dmenu open demo-camera；Relative 使用打开时玩家眼睛位置的世界轴偏移。
+# Blockbench GUI / automatic camera example. GUI state lasts only for this menu session.
+# Replace example actions with commands from your building plugin; no building backend is included.
 Version: 1
 Type: canvas
 DefaultPage: main
 Camera:
   Mode: orbit
   Relative: true
-  Duration: 20
+  Duration: 28
   Loop: true
-  Center: [0, 0, 0]
-  Radius: 6
-  Height: 3
+  Center:
+  - 0
+  - 0
+  - 0
+  Radius: 12
+  Height: 6
   StartAngle: 0
 Skin: stone
 Canvas:
   Width: 552
-  Rows: 20
+  Rows: 32
   Background: none
   HideFocusOutline: true
+Variables:
+  material:
+  - spruce
+  - oak
+  - birch
+  - jungle
+  - acacia
+  - dark_oak
+  - mangrove
+  - cherry
+  - quartz
+  - yellow
+  - crimson
+  - warped
+  saved:
+  - spruce
+  - oak
+  - birch
+  - jungle
+  - acacia
+  - dark_oak
+  - mangrove
+  - cherry
+  - quartz
+  - yellow
+  - crimson
+  - warped
+  part:
+  - main
+  - roof
+  - secondary
+  - accent
+  - flag
+  scope:
+  - current
+  - all
+  status:
+  - preview
+  - applied
+  - discarded
+  - reset
+  - next
+  roll:
+  - pending
+  - picked
 Pages:
   main:
-    Title: "环绕镜头"
+    Title: 建筑小屋 · 外观
     Elements:
-      heading:
-        Position: [340, 3]
-        Width: 188
-        Text: "环绕镜头"
-        Color: '#ffffff'
-      description:
-        Position: [340, 6]
-        Width: 188
-        Rows: 5
-        Text: "背景镜头自动移动。点击按钮或切换页面，镜头会继续播放。"
-        Color: '#eeeeee'
-      refresh:
-        Type: button
-        Position: [340, 12]
-        Width: 188
-        Sprite: wide-button
-        Text: "点击测试"
-        Actions: ['message: 点击成功，镜头继续移动。', 'refresh']
-      next:
-        Type: button
-        Position: [340, 15]
-        Width: 188
-        Sprite: wide-button
-        Text: "下一页"
-        Actions: ['page: details']
+      background_0_0:
+        Type: sprite
+        Position:
+        - 354
+        - 0
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_0_1:
+        Type: sprite
+        Position:
+        - 450
+        - 0
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_1_0:
+        Type: sprite
+        Position:
+        - 354
+        - 7
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_1_1:
+        Type: sprite
+        Position:
+        - 450
+        - 7
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_2_0:
+        Type: sprite
+        Position:
+        - 354
+        - 14
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_2_1:
+        Type: sprite
+        Position:
+        - 450
+        - 14
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_3_0:
+        Type: sprite
+        Position:
+        - 354
+        - 23
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_3_1:
+        Type: sprite
+        Position:
+        - 450
+        - 23
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
       close:
-        Type: button
-        Position: [340, 18]
-        Width: 188
-        Sprite: wide-button
-        Text: "关闭"
-        Actions: ['close']
-  details:
-    Title: "环绕镜头 · 第二页"
-    Elements:
-      description:
-        Position: [340, 5]
-        Width: 188
-        Rows: 6
-        Text: "同一菜单翻页时镜头进度保留。按 ESC 或点击关闭，恢复玩家视角。"
-        Color: '#ffffff'
+        Type: sprite
+        Position:
+        - 522
+        - 0
+        Width: 18
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 19
+        Actions:
+        - close
+      tab_info:
+        Type: sprite
+        Position:
+        - 360
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: info'
+      tab_upgrade:
+        Type: sprite
+        Position:
+        - 420
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: upgrade'
+      tab_appearance:
+        Type: sprite
+        Position:
+        - 480
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: main'
+      reset:
+        Type: sprite
+        Position:
+        - 360
+        - 26
+        Width: 44
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 45
+        Actions:
+        - 'set: material=spruce'
+        - 'set: part=main'
+        - 'set: scope=current'
+        - 'set: status=reset'
+        - refresh
+      discard:
+        Type: sprite
+        Position:
+        - 408
+        - 26
+        Width: 44
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 45
+        Actions:
+        - condition: saved=oak
+          actions:
+          - 'set: material=oak'
+        - condition: saved=spruce
+          actions:
+          - 'set: material=spruce'
+        - condition: saved=birch
+          actions:
+          - 'set: material=birch'
+        - condition: saved=jungle
+          actions:
+          - 'set: material=jungle'
+        - condition: saved=acacia
+          actions:
+          - 'set: material=acacia'
+        - condition: saved=dark_oak
+          actions:
+          - 'set: material=dark_oak'
+        - condition: saved=mangrove
+          actions:
+          - 'set: material=mangrove'
+        - condition: saved=cherry
+          actions:
+          - 'set: material=cherry'
+        - condition: saved=quartz
+          actions:
+          - 'set: material=quartz'
+        - condition: saved=yellow
+          actions:
+          - 'set: material=yellow'
+        - condition: saved=crimson
+          actions:
+          - 'set: material=crimson'
+        - condition: saved=warped
+          actions:
+          - 'set: material=warped'
+        - 'set: status=discarded'
+        - refresh
+      apply:
+        Type: sprite
+        Position:
+        - 456
+        - 26
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        Actions:
+        - condition: material=oak
+          actions:
+          - 'set: saved=oak'
+        - condition: material=spruce
+          actions:
+          - 'set: saved=spruce'
+        - condition: material=birch
+          actions:
+          - 'set: saved=birch'
+        - condition: material=jungle
+          actions:
+          - 'set: saved=jungle'
+        - condition: material=acacia
+          actions:
+          - 'set: saved=acacia'
+        - condition: material=dark_oak
+          actions:
+          - 'set: saved=dark_oak'
+        - condition: material=mangrove
+          actions:
+          - 'set: saved=mangrove'
+        - condition: material=cherry
+          actions:
+          - 'set: saved=cherry'
+        - condition: material=quartz
+          actions:
+          - 'set: saved=quartz'
+        - condition: material=yellow
+          actions:
+          - 'set: saved=yellow'
+        - condition: material=crimson
+          actions:
+          - 'set: saved=crimson'
+        - condition: material=warped
+          actions:
+          - 'set: saved=warped'
+        - 'set: status=applied'
+        - refresh
       back:
-        Type: button
-        Position: [340, 12]
-        Width: 188
-        Sprite: wide-button
-        Text: "返回"
-        Actions: ['page: main']
+        Type: sprite
+        Position:
+        - 360
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'page: info'
+      travel:
+        Type: sprite
+        Position:
+        - 421
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'message: 演示按钮：可在 YAML 中绑定你的传送指令。'
+        - close
+      next:
+        Type: sprite
+        Position:
+        - 482
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'set: status=next'
+        - 'page: info'
+      scope_0:
+        Type: sprite
+        Position:
+        - 391
+        - 7
+        Width: 74
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 75
+        Actions:
+        - 'set: scope=current'
+        - 'set: status=preview'
+        - refresh
+      scope_0_selected:
+        Type: sprite
+        Position:
+        - 391
+        - 7
+        Width: 74
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 75
+        Actions:
+        - 'set: scope=current'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: scope=current
+      scope_1:
+        Type: sprite
+        Position:
+        - 466
+        - 7
+        Width: 74
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 75
+        Actions:
+        - 'set: scope=all'
+        - 'set: status=preview'
+        - refresh
+      scope_1_selected:
+        Type: sprite
+        Position:
+        - 466
+        - 7
+        Width: 74
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 75
+        Actions:
+        - 'set: scope=all'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: scope=all
+      part_0:
+        Type: sprite
+        Position:
+        - 360
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=roof'
+        - 'set: status=preview'
+        - refresh
+      part_0_selected:
+        Type: sprite
+        Position:
+        - 360
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=roof'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: part=roof
+      part_title_0:
+        Type: sprite
+        Position:
+        - 360
+        - 14
+        Width: 128
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 129
+        VisibleWhen: part=roof
+      part_1:
+        Type: sprite
+        Position:
+        - 396
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=main'
+        - 'set: status=preview'
+        - refresh
+      part_1_selected:
+        Type: sprite
+        Position:
+        - 396
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=main'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: part=main
+      part_title_1:
+        Type: sprite
+        Position:
+        - 360
+        - 14
+        Width: 128
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 129
+        VisibleWhen: part=main
+      part_2:
+        Type: sprite
+        Position:
+        - 432
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=secondary'
+        - 'set: status=preview'
+        - refresh
+      part_2_selected:
+        Type: sprite
+        Position:
+        - 432
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=secondary'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: part=secondary
+      part_title_2:
+        Type: sprite
+        Position:
+        - 360
+        - 14
+        Width: 128
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 129
+        VisibleWhen: part=secondary
+      part_3:
+        Type: sprite
+        Position:
+        - 468
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=accent'
+        - 'set: status=preview'
+        - refresh
+      part_3_selected:
+        Type: sprite
+        Position:
+        - 468
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=accent'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: part=accent
+      part_title_3:
+        Type: sprite
+        Position:
+        - 360
+        - 14
+        Width: 128
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 129
+        VisibleWhen: part=accent
+      part_4:
+        Type: sprite
+        Position:
+        - 504
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=flag'
+        - 'set: status=preview'
+        - refresh
+      part_4_selected:
+        Type: sprite
+        Position:
+        - 504
+        - 10
+        Width: 34
+        Rows: 4
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 35
+        Actions:
+        - 'set: part=flag'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: part=flag
+      part_title_4:
+        Type: sprite
+        Position:
+        - 360
+        - 14
+        Width: 128
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 129
+        VisibleWhen: part=flag
+      random:
+        Type: sprite
+        Position:
+        - 495
+        - 14
+        Width: 45
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 46
+        Actions:
+        - 'set: roll=pending'
+        - 'set: status=preview'
+        - 'set: roll=picked <chance:0.08333333>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=oak'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.09090909>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=spruce'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.10000000>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=birch'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.11111111>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=jungle'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.12500000>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=acacia'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.14285714>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=dark_oak'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.16666667>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=mangrove'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.20000000>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=cherry'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.25000000>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=quartz'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.33333333>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=yellow'
+          - refresh
+          - return
+        - 'set: roll=picked <chance:0.50000000>'
+        - condition: roll=picked
+          actions:
+          - 'set: material=crimson'
+          - refresh
+          - return
+        - 'set: material=warped'
+        - refresh
+      material_0:
+        Type: sprite
+        Position:
+        - 360
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=oak'
+        - 'set: status=preview'
+        - refresh
+      material_0_selected:
+        Type: sprite
+        Position:
+        - 360
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=oak'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=oak
+      detail_0_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=oak
+      detail_0_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=oak
+      material_1:
+        Type: sprite
+        Position:
+        - 383
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=spruce'
+        - 'set: status=preview'
+        - refresh
+      material_1_selected:
+        Type: sprite
+        Position:
+        - 383
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=spruce'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=spruce
+      detail_1_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=spruce
+      detail_1_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=spruce
+      material_2:
+        Type: sprite
+        Position:
+        - 406
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=birch'
+        - 'set: status=preview'
+        - refresh
+      material_2_selected:
+        Type: sprite
+        Position:
+        - 406
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=birch'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=birch
+      detail_2_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=birch
+      detail_2_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=birch
+      material_3:
+        Type: sprite
+        Position:
+        - 429
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=jungle'
+        - 'set: status=preview'
+        - refresh
+      material_3_selected:
+        Type: sprite
+        Position:
+        - 429
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=jungle'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=jungle
+      detail_3_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=jungle
+      detail_3_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=jungle
+      material_4:
+        Type: sprite
+        Position:
+        - 452
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=acacia'
+        - 'set: status=preview'
+        - refresh
+      material_4_selected:
+        Type: sprite
+        Position:
+        - 452
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=acacia'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=acacia
+      detail_4_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=acacia
+      detail_4_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=acacia
+      material_5:
+        Type: sprite
+        Position:
+        - 475
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=dark_oak'
+        - 'set: status=preview'
+        - refresh
+      material_5_selected:
+        Type: sprite
+        Position:
+        - 475
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=dark_oak'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=dark_oak
+      detail_5_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=dark_oak
+      detail_5_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=dark_oak
+      material_6:
+        Type: sprite
+        Position:
+        - 498
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=mangrove'
+        - 'set: status=preview'
+        - refresh
+      material_6_selected:
+        Type: sprite
+        Position:
+        - 498
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=mangrove'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=mangrove
+      detail_6_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=mangrove
+      detail_6_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=mangrove
+      material_7:
+        Type: sprite
+        Position:
+        - 521
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=cherry'
+        - 'set: status=preview'
+        - refresh
+      material_7_selected:
+        Type: sprite
+        Position:
+        - 521
+        - 17
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=cherry'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=cherry
+      detail_7_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=cherry
+      detail_7_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=cherry
+      material_8:
+        Type: sprite
+        Position:
+        - 360
+        - 20
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=quartz'
+        - 'set: status=preview'
+        - refresh
+      material_8_selected:
+        Type: sprite
+        Position:
+        - 360
+        - 20
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=quartz'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=quartz
+      detail_8_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=quartz
+      detail_8_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=quartz
+      material_9:
+        Type: sprite
+        Position:
+        - 383
+        - 20
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=yellow'
+        - 'set: status=preview'
+        - refresh
+      material_9_selected:
+        Type: sprite
+        Position:
+        - 383
+        - 20
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=yellow'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=yellow
+      detail_9_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=yellow
+      detail_9_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=yellow
+      material_10:
+        Type: sprite
+        Position:
+        - 406
+        - 20
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=crimson'
+        - 'set: status=preview'
+        - refresh
+      material_10_selected:
+        Type: sprite
+        Position:
+        - 406
+        - 20
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=crimson'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=crimson
+      detail_10_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=crimson
+      detail_10_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=crimson
+      material_11:
+        Type: sprite
+        Position:
+        - 429
+        - 20
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=warped'
+        - 'set: status=preview'
+        - refresh
+      material_11_selected:
+        Type: sprite
+        Position:
+        - 429
+        - 20
+        Width: 21
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 22
+        Actions:
+        - 'set: material=warped'
+        - 'set: status=preview'
+        - refresh
+        VisibleWhen: material=warped
+      detail_11_0:
+        Type: sprite
+        Position:
+        - 360
+        - 23
+        Width: 96
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: material=warped
+      detail_11_1:
+        Type: sprite
+        Position:
+        - 456
+        - 23
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: material=warped
+      footer_preview_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=preview
+      footer_preview_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=preview
+      footer_applied_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=applied
+      footer_applied_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=applied
+      footer_discarded_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=discarded
+      footer_discarded_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=discarded
+      footer_reset_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=reset
+      footer_reset_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=reset
+      footer_next_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=next
+      footer_next_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=next
+  info:
+    Title: 建筑小屋 · 信息
+    Elements:
+      background_0_0:
+        Type: sprite
+        Position:
+        - 354
+        - 0
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_0_1:
+        Type: sprite
+        Position:
+        - 450
+        - 0
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_1_0:
+        Type: sprite
+        Position:
+        - 354
+        - 7
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_1_1:
+        Type: sprite
+        Position:
+        - 450
+        - 7
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_2_0:
+        Type: sprite
+        Position:
+        - 354
+        - 14
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_2_1:
+        Type: sprite
+        Position:
+        - 450
+        - 14
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_3_0:
+        Type: sprite
+        Position:
+        - 354
+        - 23
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_3_1:
+        Type: sprite
+        Position:
+        - 450
+        - 23
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
       close:
-        Type: button
-        Position: [340, 15]
-        Width: 188
-        Sprite: wide-button
-        Text: "关闭"
-        Actions: ['close']
+        Type: sprite
+        Position:
+        - 522
+        - 0
+        Width: 18
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 19
+        Actions:
+        - close
+      tab_info:
+        Type: sprite
+        Position:
+        - 360
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: info'
+      tab_upgrade:
+        Type: sprite
+        Position:
+        - 420
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: upgrade'
+      tab_appearance:
+        Type: sprite
+        Position:
+        - 480
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: main'
+      reset:
+        Type: sprite
+        Position:
+        - 360
+        - 26
+        Width: 44
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 45
+        Actions:
+        - 'set: material=spruce'
+        - 'set: part=main'
+        - 'set: scope=current'
+        - 'set: status=reset'
+        - refresh
+      discard:
+        Type: sprite
+        Position:
+        - 408
+        - 26
+        Width: 44
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 45
+        Actions:
+        - condition: saved=oak
+          actions:
+          - 'set: material=oak'
+        - condition: saved=spruce
+          actions:
+          - 'set: material=spruce'
+        - condition: saved=birch
+          actions:
+          - 'set: material=birch'
+        - condition: saved=jungle
+          actions:
+          - 'set: material=jungle'
+        - condition: saved=acacia
+          actions:
+          - 'set: material=acacia'
+        - condition: saved=dark_oak
+          actions:
+          - 'set: material=dark_oak'
+        - condition: saved=mangrove
+          actions:
+          - 'set: material=mangrove'
+        - condition: saved=cherry
+          actions:
+          - 'set: material=cherry'
+        - condition: saved=quartz
+          actions:
+          - 'set: material=quartz'
+        - condition: saved=yellow
+          actions:
+          - 'set: material=yellow'
+        - condition: saved=crimson
+          actions:
+          - 'set: material=crimson'
+        - condition: saved=warped
+          actions:
+          - 'set: material=warped'
+        - 'set: status=discarded'
+        - refresh
+      apply:
+        Type: sprite
+        Position:
+        - 456
+        - 26
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        Actions:
+        - condition: material=oak
+          actions:
+          - 'set: saved=oak'
+        - condition: material=spruce
+          actions:
+          - 'set: saved=spruce'
+        - condition: material=birch
+          actions:
+          - 'set: saved=birch'
+        - condition: material=jungle
+          actions:
+          - 'set: saved=jungle'
+        - condition: material=acacia
+          actions:
+          - 'set: saved=acacia'
+        - condition: material=dark_oak
+          actions:
+          - 'set: saved=dark_oak'
+        - condition: material=mangrove
+          actions:
+          - 'set: saved=mangrove'
+        - condition: material=cherry
+          actions:
+          - 'set: saved=cherry'
+        - condition: material=quartz
+          actions:
+          - 'set: saved=quartz'
+        - condition: material=yellow
+          actions:
+          - 'set: saved=yellow'
+        - condition: material=crimson
+          actions:
+          - 'set: saved=crimson'
+        - condition: material=warped
+          actions:
+          - 'set: saved=warped'
+        - 'set: status=applied'
+        - refresh
+      back:
+        Type: sprite
+        Position:
+        - 360
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'page: info'
+      travel:
+        Type: sprite
+        Position:
+        - 421
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'message: 演示按钮：可在 YAML 中绑定你的传送指令。'
+        - close
+      next:
+        Type: sprite
+        Position:
+        - 482
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'set: status=next'
+        - 'page: info'
+      footer_preview_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=preview
+      footer_preview_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=preview
+      footer_applied_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=applied
+      footer_applied_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=applied
+      footer_discarded_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=discarded
+      footer_discarded_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=discarded
+      footer_reset_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=reset
+      footer_reset_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=reset
+      footer_next_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=next
+      footer_next_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=next
+  upgrade:
+    Title: 建筑小屋 · 升级
+    Elements:
+      background_0_0:
+        Type: sprite
+        Position:
+        - 354
+        - 0
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_0_1:
+        Type: sprite
+        Position:
+        - 450
+        - 0
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_1_0:
+        Type: sprite
+        Position:
+        - 354
+        - 7
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_1_1:
+        Type: sprite
+        Position:
+        - 450
+        - 7
+        Width: 96
+        Rows: 7
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_2_0:
+        Type: sprite
+        Position:
+        - 354
+        - 14
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_2_1:
+        Type: sprite
+        Position:
+        - 450
+        - 14
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_3_0:
+        Type: sprite
+        Position:
+        - 354
+        - 23
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      background_3_1:
+        Type: sprite
+        Position:
+        - 450
+        - 23
+        Width: 96
+        Rows: 9
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+      close:
+        Type: sprite
+        Position:
+        - 522
+        - 0
+        Width: 18
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 19
+        Actions:
+        - close
+      tab_info:
+        Type: sprite
+        Position:
+        - 360
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: info'
+      tab_upgrade:
+        Type: sprite
+        Position:
+        - 420
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: upgrade'
+      tab_appearance:
+        Type: sprite
+        Position:
+        - 480
+        - 4
+        Width: 60
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 61
+        Actions:
+        - 'page: main'
+      reset:
+        Type: sprite
+        Position:
+        - 360
+        - 26
+        Width: 44
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 45
+        Actions:
+        - 'set: material=spruce'
+        - 'set: part=main'
+        - 'set: scope=current'
+        - 'set: status=reset'
+        - refresh
+      discard:
+        Type: sprite
+        Position:
+        - 408
+        - 26
+        Width: 44
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 45
+        Actions:
+        - condition: saved=oak
+          actions:
+          - 'set: material=oak'
+        - condition: saved=spruce
+          actions:
+          - 'set: material=spruce'
+        - condition: saved=birch
+          actions:
+          - 'set: material=birch'
+        - condition: saved=jungle
+          actions:
+          - 'set: material=jungle'
+        - condition: saved=acacia
+          actions:
+          - 'set: material=acacia'
+        - condition: saved=dark_oak
+          actions:
+          - 'set: material=dark_oak'
+        - condition: saved=mangrove
+          actions:
+          - 'set: material=mangrove'
+        - condition: saved=cherry
+          actions:
+          - 'set: material=cherry'
+        - condition: saved=quartz
+          actions:
+          - 'set: material=quartz'
+        - condition: saved=yellow
+          actions:
+          - 'set: material=yellow'
+        - condition: saved=crimson
+          actions:
+          - 'set: material=crimson'
+        - condition: saved=warped
+          actions:
+          - 'set: material=warped'
+        - 'set: status=discarded'
+        - refresh
+      apply:
+        Type: sprite
+        Position:
+        - 456
+        - 26
+        Width: 84
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        Actions:
+        - condition: material=oak
+          actions:
+          - 'set: saved=oak'
+        - condition: material=spruce
+          actions:
+          - 'set: saved=spruce'
+        - condition: material=birch
+          actions:
+          - 'set: saved=birch'
+        - condition: material=jungle
+          actions:
+          - 'set: saved=jungle'
+        - condition: material=acacia
+          actions:
+          - 'set: saved=acacia'
+        - condition: material=dark_oak
+          actions:
+          - 'set: saved=dark_oak'
+        - condition: material=mangrove
+          actions:
+          - 'set: saved=mangrove'
+        - condition: material=cherry
+          actions:
+          - 'set: saved=cherry'
+        - condition: material=quartz
+          actions:
+          - 'set: saved=quartz'
+        - condition: material=yellow
+          actions:
+          - 'set: saved=yellow'
+        - condition: material=crimson
+          actions:
+          - 'set: saved=crimson'
+        - condition: material=warped
+          actions:
+          - 'set: saved=warped'
+        - 'set: status=applied'
+        - refresh
+      back:
+        Type: sprite
+        Position:
+        - 360
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'page: info'
+      travel:
+        Type: sprite
+        Position:
+        - 421
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'message: 演示按钮：可在 YAML 中绑定你的传送指令。'
+        - close
+      next:
+        Type: sprite
+        Position:
+        - 482
+        - 28
+        Width: 58
+        Rows: 3
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 59
+        Actions:
+        - 'set: status=next'
+        - 'page: info'
+      footer_preview_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=preview
+      footer_preview_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=preview
+      footer_applied_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=applied
+      footer_applied_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=applied
+      footer_discarded_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=discarded
+      footer_discarded_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=discarded
+      footer_reset_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=reset
+      footer_reset_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=reset
+      footer_next_0:
+        Type: sprite
+        Position:
+        - 360
+        - 30
+        Width: 96
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 97
+        VisibleWhen: status=next
+      footer_next_1:
+        Type: sprite
+        Position:
+        - 456
+        - 30
+        Width: 84
+        Rows: 2
+        Font: dialogmenu_dialogue:camera
+        Glyph: 
+        Advance: 85
+        VisibleWhen: status=next

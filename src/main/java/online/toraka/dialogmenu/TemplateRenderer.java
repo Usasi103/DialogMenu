@@ -153,7 +153,11 @@ public final class TemplateRenderer {
                                 canvas.prepare(imageTag(image)).fit(template.width() - element.x()),
                                 element.color());
                     } else {
-                        canvas.sprite(element.x(), element.row(), Kt.requireNotNull(sprite));
+                        canvas.sprite(
+                                element.x(),
+                                element.row(),
+                                Kt.requireNotNull(sprite),
+                                element.reaction().nodes().isEmpty() ? null : element.id());
                     }
                 }
                 case "button" -> {

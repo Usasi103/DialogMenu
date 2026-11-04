@@ -83,7 +83,11 @@ class SettingsLayoutTest {
                                 part ->
                                         NativeMenuFontTest.visible(part).equals("开启")
                                                 && NativeMenuFontTest.width(part) == 24f
-                                                && part.clickEvent() != null));
+                                                && NativeMenuFontTest.leaves(part).stream()
+                                                        .anyMatch(
+                                                                leaf ->
+                                                                        leaf.clickEvent()
+                                                                                != null)));
         assertTrue(
                 canvas.hits().stream()
                         .anyMatch(

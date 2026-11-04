@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
@@ -148,6 +149,9 @@ final class DialogCamera implements Listener {
         }
         Session session = SESSIONS.get(uuid);
         if (session == null) return;
+        if (packet instanceof ClientboundGameEventPacket mode
+                && mode.getEvent() == ClientboundGameEventPacket.CHANGE_GAME_MODE
+                && packet != session.scene.previewModePacket) session.scene.externalGameMode();
         boolean foreign = packet instanceof ClientboundClearDialogPacket;
         if (packet instanceof ClientboundShowDialogPacket dialog)
             foreign = !session.pending.remove(dialog.dialog());

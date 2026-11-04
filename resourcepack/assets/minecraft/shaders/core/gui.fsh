@@ -58,6 +58,7 @@ void main() {
     vec4 color = vertexColor;
     // Reserved opt-in settings canvas and dialogue template geometries only.
     if (color.a == 0.0 || dialogFocusOutline(color, 474.0, 269.0)
-        || dialogFocusOutline(color, 576.0, 188.0)) discard;
+        || dialogFocusOutline(color, 576.0, 188.0)
+        || dialogFocusOutline(color, 576.0, 296.0)) discard;
     fragColor = color * ColorModulator;
 }

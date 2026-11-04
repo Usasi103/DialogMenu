@@ -45,6 +45,7 @@ public final class CameraProbe extends JavaPlugin {
     private ClientboundShowDialogPacket last;
     private int dialogs, clears, assertions, moves, spawns, restores, removes, foreignId;
     private boolean started, failed;
+    private float clientMode = -1;
     private final java.util.Set<Integer> cameraIds = new java.util.HashSet<>();
     private Object session;
     private String staleExit, source;
@@ -61,12 +62,13 @@ public final class CameraProbe extends JavaPlugin {
             later(5, () -> open("demo-camera"));
             later(10, () -> {
                 check(count() == 1, "camera session opened");
+                check(clientMode == 3, "preview hides hand and HUD on client only");
                 check(moves > 0 && spawns == 1, "client-only camera spawned and moving");
                 check(last.dialog().value().common().canCloseWithEscape(), "native Dialog permits ESC");
                 check(last.dialog().value().onCancel().orElseThrow() instanceof CustomAll, "ESC has server callback");
                 session = camera();
                 staleExit = exit();
-                templateClick("refresh");
+                templateClick("reset");
             });
             later(15, () -> {
                 check(camera() == session && spawns == 1, "refresh retains scene and timeline");
@@ -79,6 +81,7 @@ public final class CameraProbe extends JavaPlugin {
             });
             later(25, () -> {
                 check(count() == 0 && restores == 1 && removes == 1, "ESC restores view and removes camera");
+                check(clientMode == handle.gameMode.getGameModeForPlayer().getId(), "ESC restores real client game mode");
                 open("demo-camera-path");
             });
             later(30, () -> {
@@ -106,11 +109,13 @@ public final class CameraProbe extends JavaPlugin {
             later(50, () -> {
                 var other = new net.minecraft.world.entity.Display.TextDisplay(net.minecraft.world.entity.EntityTypes.TEXT_DISPLAY, handle.level());
                 foreignId = restores;
+                handle.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.CHANGE_GAME_MODE, 1));
                 handle.connection.send(new ClientboundSetCameraPacket(other));
                 pump();
             });
             later(55, () -> {
                 check(count() == 0 && restores == foreignId, "foreign camera takes ownership without reset");
+                check(clientMode == 1, "foreign client game mode is not overwritten on cleanup");
                 open("demo-camera");
             });
             later(60, () -> {
@@ -175,6 +180,7 @@ public final class CameraProbe extends JavaPlugin {
                 Bukkit.getPluginManager().disablePlugin(Bukkit.getPluginManager().getPlugin("DialogMenu"));
                 pump();
                 check(count() == 0 && spawns == removes, "disable removes every client-only camera: spawned="+spawns+" removed="+removes+" active="+count());
+                check(clientMode == handle.gameMode.getGameModeForPlayer().getId(), "disable restores client game mode");
                 getLogger().info("CAMERA_PROBE_PASS assertions="+assertions+" movements="+moves+" dialogs="+dialogs);
                 handle.connection.disconnect(net.minecraft.network.chat.Component.literal("Probe complete"));
             });
@@ -273,7 +279,8 @@ public final class CameraProbe extends JavaPlugin {
                 ClientboundShowDialogPacket.STREAM_CODEC.encode(buffer, dialog);
                 ClientboundShowDialogPacket.STREAM_CODEC.decode(buffer);
             } finally { buffer.release(); }
-        } else if (packet instanceof ClientboundClearDialogPacket) clears++;
+        } else if (packet instanceof ClientboundGameEventPacket mode && mode.getEvent() == ClientboundGameEventPacket.CHANGE_GAME_MODE) clientMode = mode.getParam();
+        else if (packet instanceof ClientboundClearDialogPacket) clears++;
         else if (packet instanceof ClientboundAddEntityPacket add && add.getType() == net.minecraft.world.entity.EntityTypes.TEXT_DISPLAY) {
             spawns++; cameraIds.add(add.getId());
             check(handle.level().getEntity(add.getId()) == null, "camera entity never added to server world");

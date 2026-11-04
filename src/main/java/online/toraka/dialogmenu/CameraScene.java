@@ -5,6 +5,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
@@ -18,6 +19,9 @@ final class CameraScene {
     private final ServerPlayer viewer;
     private final Display.TextDisplay camera;
     final Packet<?> cameraPacket;
+    final ClientboundGameEventPacket previewModePacket =
+            new ClientboundGameEventPacket(ClientboundGameEventPacket.CHANGE_GAME_MODE, 3);
+    private volatile boolean ownsPreviewMode = true;
 
     CameraScene(ServerPlayer viewer, CameraSettings.Pose first) {
         this.viewer = viewer;
@@ -46,6 +50,8 @@ final class CameraScene {
                 new ClientboundSetEntityDataPacket(
                         camera.getId(), camera.getEntityData().getNonDefaultValues());
         viewer.connection.send(new ClientboundBundlePacket(List.of(spawn, data)));
+        // Spectator presentation hides the hand and HUD without changing the real game mode.
+        viewer.connection.send(previewModePacket);
         viewer.connection.send((ClientboundSetCameraPacket) cameraPacket);
     }
 
@@ -63,6 +69,15 @@ final class CameraScene {
 
     void close(boolean restore) {
         if (restore) viewer.connection.send(new ClientboundSetCameraPacket(viewer));
+        if (ownsPreviewMode)
+            viewer.connection.send(
+                    new ClientboundGameEventPacket(
+                            ClientboundGameEventPacket.CHANGE_GAME_MODE,
+                            viewer.gameMode.getGameModeForPlayer().getId()));
         viewer.connection.send(new ClientboundRemoveEntitiesPacket(camera.getId()));
+    }
+
+    void externalGameMode() {
+        ownsPreviewMode = false;
     }
 }

@@ -26,6 +26,12 @@ In-game screenshots with Chinese menu text. Click an image to view the original.
 | [![DialogMenu boss introduction with background story, combat tips, and rewards](docs/images/boss-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/boss-menu.png) | [![DialogMenu quest list with category filters, quest details, progress, and rewards](docs/images/quest-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-menu.png) |
 | Background story, combat tips, and rewards | Categories, pagination, and quest progress |
 
+| Textured menu + orbiting camera | Textured menu + route camera |
+| :---: | :---: |
+| ![Clickable material selection, tabs, apply, discard, reset and close](docs/images/camera-orbit.gif) | ![Native Dialog page navigation and ESC with a moving route camera](docs/images/camera-path.gif) |
+
+Captured from the matching vanilla client. The Chinese panel uses Blockbench GUI artwork; no client mod is required. Example material choices last for the menu session; connect building operations through YAML actions.
+
 ## What you can build
 
 | Use case | Features |
@@ -49,6 +55,7 @@ Dialog menus use their configured canvas dimensions. If a menu does not fit, low
 | Boss demo | `/dmenu open demo-boss` | Boss introduction, difficulty selection, and entry confirmation |
 | Fullscreen demo | `/dmenu open demo-fullscreen` | Local cursor, corner buttons, clicks, and return to Dialog; configure fullscreen.yml first |
 | Quest demo | `/dmenu open demo-quests` | Categories, pagination, details, and simulated reward claims |
+| Orbit / route camera | `/dmenu open demo-camera` / `/dmenu open demo-camera-path` | Textured building appearance example with material selection, tabs and automatic camera |
 
 You can copy, rename, and edit every example. Boss confirmation does not spawn a boss automatically. The quest demo does not track live quest progress or award items or currency. Connect your own gameplay plugins through button actions.
 
@@ -56,7 +63,7 @@ Settings demo choices last for the current preview and reset when reopened. Bala
 
 ## Installation
 
-**DialogMenu 0.2.9** targets **Paper and vanilla client 26.3**, uses Java 25 for the build and server, and emits Java 21 bytecode for its main source. Menu skins require the matching resource pack; players can use the vanilla client. The older 1.21.11 / 26.2 checks remain in the [historical compatibility record](docs/development/PAPER-1.21.11.md).
+**DialogMenu 0.2.10** targets **Paper and vanilla client 26.3**, uses Java 25 for the build and server, and emits Java 21 bytecode for its main source. Menu skins require the matching resource pack; players can use the vanilla client. The older 1.21.11 / 26.2 checks remain in the [historical compatibility record](docs/development/PAPER-1.21.11.md).
 
 The source is plain Java with bundled Keystone helpers and version-matched NMS. No separate fullscreen plugin or TorakaHud is required. Before upgrading, add `MenuType: dialog` as the first key of existing menu files; do not add it to the Version 3 global config.yml. See the [release validation record (Chinese)](RELEASE-VALIDATION.md) for tested boundaries.
 

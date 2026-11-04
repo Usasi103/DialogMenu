@@ -146,7 +146,7 @@ button/selected 为 108×18，wide-button 为 144×18，close 为 18×18，rewar
 占位徽记/奖励图不是真实物品，ItemBridge 物品仍放在 settings 类型的原生物品子页内。
 
 底部原生“关闭对话”已移除，模板右上角 × 和 ESC 保留。这是插件不创建原生按钮，未新增着色器隐藏规则。
-焦点框隐藏仍按 576×188 几何区域匹配；改画布尺寸时将 HideFocusOutline 设为 false。
+焦点框隐藏支持 552×20/32 行（576×188/296 几何区域）；其他尺寸将 HideFocusOutline 设为 false。
 它不识别菜单 ID，同位置同尺寸白线也可能匹配。GUI 太窄时需调低客户端 GUI 缩放。
 
 ## 资源包与升级
@@ -196,3 +196,5 @@ DialogMenu 只核对加载状态；不能凭 ZIP 文件名或 pack.mcmeta 描述
 字体 `dialogmenu_dialogue:rewards` 的 E000 / E001 / E002 对应原版紫水晶碎片、下界之星、钻石胸甲；只引用客户端纹理，不附带原版 PNG。
 在 YAML 的 Position 修改位置，在资源包 `assets/dialogmenu_dialogue/font/rewards.json` 修改贴图引用。更换贴图或高度时需重新测量 Advance，避免同行画布漂移。当前 16 像素高，Advance 分别为 15、16、16。
 这三个是画布展示图标，不会发放物品；ItemBridge 实际物品使用 Display.Material。
+
+位图 sprite 的 Actions 可直接定义点击动作，图像与点击区域共享位置和尺寸；未设置 Actions 的 sprite 只绘制。每页最多 128 个元素。带正式贴图的自动镜头面板见 [镜头指南](CAMERA.md)。

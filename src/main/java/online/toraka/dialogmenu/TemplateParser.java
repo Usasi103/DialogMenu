@@ -73,7 +73,7 @@ public final class TemplateParser {
                     path + ".Canvas");
         }
         int width = integer(geometry, "Width", 552, 180, 960, path);
-        int rows = integer(geometry, "Rows", 20, 8, 28, path);
+        int rows = integer(geometry, "Rows", 20, 8, 32, path);
         Kt.require(
                 geometry == null
                         || !geometry.contains("HideFocusOutline")
@@ -81,8 +81,8 @@ public final class TemplateParser {
                 () -> path + ".Canvas.HideFocusOutline: 需要 true/false");
         boolean hide = geometry != null ? geometry.getBoolean("HideFocusOutline", true) : true;
         Kt.require(
-                !hide || width == 552 && rows == 20,
-                () -> path + ".Canvas: 隐藏焦点框只支持默认 552 × 20 行；修改尺寸时将 HideFocusOutline 设为 false");
+                !hide || width == 552 && (rows == 20 || rows == 32),
+                () -> path + ".Canvas: 隐藏焦点框支持 552 × 20/32 行；其他尺寸将 HideFocusOutline 设为 false");
         String configuredBackground =
                 geometry != null ? geometry.getString("Background", "panel") : null;
         String backgroundName = configuredBackground != null ? configuredBackground : "panel";
@@ -159,8 +159,8 @@ public final class TemplateParser {
                 Kt.requireNotNull(
                         root.getConfigurationSection("Elements"), () -> path + ": 缺少 Elements");
         Kt.require(
-                section.getKeys(false).size() >= 1 && section.getKeys(false).size() <= 64,
-                () -> path + ".Elements: 需要 1–64 个元素");
+                section.getKeys(false).size() >= 1 && section.getKeys(false).size() <= 128,
+                () -> path + ".Elements: 需要 1–128 个元素");
         List<TemplateElement> elements = new ArrayList<>();
         for (String name : section.getKeys(false)) {
             Kt.require(
@@ -312,11 +312,13 @@ public final class TemplateParser {
                     () -> location + ".Text: 按钮需要单行文字");
             Object rawActions = conf.get("Actions");
             Kt.require(
-                    type.equals("button") == (rawActions != null),
+                    (type.equals("button")
+                            ? rawActions != null
+                            : rawActions == null || type.equals("sprite") && image == null),
                     () ->
                             location
                                     + ".Actions: "
-                                    + (type.equals("button") ? "按钮需要动作" : "仅用于 button"));
+                                    + (type.equals("button") ? "按钮需要动作" : "仅用于 button 或位图 sprite"));
             MenuReaction actions =
                     rawActions != null
                             ? ReactionParser.parse(rawActions, location + ".Actions", scope)

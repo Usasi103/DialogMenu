@@ -105,9 +105,15 @@ class ToggleSwitchTest {
                                     .anyMatch(
                                             part ->
                                                     NativeMenuFontTest.visible(part).equals(status)
-                                                            && Objects.equals(
-                                                                    part.clickEvent(),
-                                                                    glyph.clickEvent())));
+                                                            && NativeMenuFontTest.leaves(part)
+                                                                    .stream()
+                                                                    .anyMatch(
+                                                                            leaf ->
+                                                                                    Objects.equals(
+                                                                                            leaf
+                                                                                                    .clickEvent(),
+                                                                                            glyph
+                                                                                                    .clickEvent()))));
                     for (int x = widget.x() + 78; x < widget.x() + 114; x++) {
                         for (int row = widget.row(); row <= widget.row() + 1; row++) {
                             int column = x;
