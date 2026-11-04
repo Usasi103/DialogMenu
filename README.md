@@ -1,5 +1,7 @@
 # DialogMenu · Minecraft 对话与全屏菜单
 
+原生 Dialog 现支持可点击的[自动背景镜头](docs/guides/CAMERA.md)：`/dmenu open demo-camera` 环绕，`/dmenu open demo-camera-path` 路线。
+
 当前自定义物品源包含 ItemLoom；`source:IL:<ID>` 按查看者生成展示副本，旧 NI 前缀映射到 ItemLoom。
 
 **简体中文** · [English](README.en.md)
@@ -54,7 +56,7 @@ Dialog 菜单使用配置中的原始画布尺寸。显示不全时，可在 Min
 
 ## 安装
 
-**DialogMenu 0.2.6** 面向 **Paper / 原版客户端 26.3**，使用 Java 25 构建并运行服务器，主源码输出 Java 21 字节码。菜单皮肤需要配套资源包，玩家使用原版客户端即可；旧的 1.21.11 / 26.2 验证记录见[历史兼容记录](docs/development/PAPER-1.21.11.md)。
+**DialogMenu 0.2.9** 面向 **Paper / 原版客户端 26.3**，使用 Java 25 构建并运行服务器，主源码输出 Java 21 字节码。菜单皮肤需要配套资源包，玩家使用原版客户端即可；旧的 1.21.11 / 26.2 验证记录见[历史兼容记录](docs/development/PAPER-1.21.11.md)。
 
 源码为 Java，共享库 Keystone 已打包在插件内。全屏通过匹配 26.3 的 NMS 和资源包实现，不需要额外全屏插件或 TorakaHud。现有菜单升级前必须在第一个配置项补上 `MenuType: dialog`；Version 3 全局 config.yml 不加该字段。具体测试边界见[发布验证](RELEASE-VALIDATION.md)。
 
@@ -65,7 +67,7 @@ Dialog 菜单使用配置中的原始画布尺寸。显示不全时，可在 Min
 
 发布版 0.1.20 及更早版本仍需另下载同版本资源包并手动合入。完整的自动安装目录、冲突处理和发送配置见[资源包指南](docs/wiki/resource-pack.md)。
 
-首次安装会生成默认配置和五个示例菜单。全屏资源内置于同一个 JAR，首次使用前在 fullscreen.yml 填写可访问的基础 URL，见[全屏安装步骤](docs/guides/FULLSCREEN.md)。已有配置会保留，修改后可用 `/dmenu check` 检查，再用 `/dmenu reload` 应用；检查失败时继续使用上一份有效配置。
+首次安装会生成默认配置和七个示例菜单。全屏资源内置于同一个 JAR，首次使用前在 fullscreen.yml 填写可访问的基础 URL，见[全屏安装步骤](docs/guides/FULLSCREEN.md)。已有配置会保留，修改后可用 `/dmenu check` 检查，再用 `/dmenu reload` 应用；检查失败时继续使用上一份有效配置。
 
 ## 写一个菜单
 

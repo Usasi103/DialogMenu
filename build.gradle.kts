@@ -132,3 +132,14 @@ tasks.register<Jar>("animationProbeJar") {
     destinationDirectory.set(layout.buildDirectory.dir("probe"))
     manifest.attributes["paperweight-mappings-namespace"] = "mojang"
 }
+
+// Optional camera protocol probe, isolated from the production artifact.
+val cameraProbe = sourceSets.create("cameraProbe")
+cameraProbe.compileClasspath += sourceSets.main.get().compileClasspath
+tasks.register<Jar>("cameraProbeJar") {
+    dependsOn(tasks.named(cameraProbe.classesTaskName))
+    from(cameraProbe.output)
+    archiveFileName.set("CameraProbe.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("probe"))
+    manifest.attributes["paperweight-mappings-namespace"] = "mojang"
+}

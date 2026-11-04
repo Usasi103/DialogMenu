@@ -419,6 +419,7 @@ public final class MenuDialog {
     }
 
     private static void show(Player player, View requested) {
+        if (!DialogCamera.prepare(player, requested.menu())) return;
         MenuDefinition menu = MenuRuntime.settings(requested.menu());
         if (menu == null) {
             player.closeDialog();
@@ -474,12 +475,16 @@ public final class MenuDialog {
                             rendered.guards()));
             DialogType type =
                     rendered.buttons().isEmpty()
-                            ? bodyOnlyType(close)
-                            : DialogType.multiAction(rendered.buttons(), close, 2);
+                            ? bodyOnlyType(player, close)
+                            : DialogType.multiAction(
+                                    rendered.buttons(),
+                                    close != null ? close : DialogCamera.escape(player),
+                                    2);
             Component title =
                     richText.component(
                             expandText(player, menu.text(prefs.language(), page.label())));
-            player.showDialog(
+            DialogCamera.show(
+                    player,
                     Dialog.create(
                             factory ->
                                     factory.empty()
@@ -523,8 +528,9 @@ public final class MenuDialog {
                 new Session(token, view, new LinkedHashSet<>(actions), System.currentTimeMillis()));
         Component title =
                 richText.component(expandText(player, menu.text(prefs.language(), menu.title())));
-        DialogType type = bodyOnlyType(close);
-        player.showDialog(
+        DialogType type = bodyOnlyType(player, close);
+        DialogCamera.show(
+                player,
                 Dialog.create(
                         factory ->
                                 factory.empty()
@@ -547,11 +553,13 @@ public final class MenuDialog {
                                         .type(type)));
     }
 
-    private static DialogType bodyOnlyType(ActionButton close) {
+    private static DialogType bodyOnlyType(Player player, ActionButton close) {
         if (close != null) {
             return DialogType.notice(close);
         }
-        return DialogType.dialogList(RegistrySet.keySet(RegistryKey.DIALOG)).build();
+        return DialogType.dialogList(RegistrySet.keySet(RegistryKey.DIALOG))
+                .exitAction(DialogCamera.escape(player))
+                .build();
     }
 
     private static void searchDialog(Player player, View view) {
@@ -570,9 +578,11 @@ public final class MenuDialog {
         ActionButton submit =
                 searchButton(MenuText.get(language, "search.submit"), token, "search_submit");
         ActionButton back = searchButton(MenuText.get(language, "back"), token, "search_back");
+        ActionButton cameraExit = DialogCamera.escape(player);
         Component title = Component.text(MenuText.get(language, "search.title"));
         Component keyword = Component.text(MenuText.get(language, "search.keyword"));
-        player.showDialog(
+        DialogCamera.show(
+                player,
                 Dialog.create(
                         factory ->
                                 factory.empty()
@@ -590,7 +600,13 @@ public final class MenuDialog {
                                                                                 .width(280)
                                                                                 .build()))
                                                         .build())
-                                        .type(DialogType.confirmation(submit, back))));
+                                        .type(
+                                                cameraExit == null
+                                                        ? DialogType.confirmation(submit, back)
+                                                        : DialogType.multiAction(
+                                                                Kt.listOf(submit, back),
+                                                                cameraExit,
+                                                                2))));
     }
 
     private static ActionButton searchButton(String label, String token, String action) {

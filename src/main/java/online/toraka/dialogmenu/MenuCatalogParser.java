@@ -29,6 +29,7 @@ public final class MenuCatalogParser {
         Kt.require(Objects.equals(config.get("Version"), 3), () -> "config.yml.Version: 必须为 3");
         Kt.require(sources.size() >= 1 && sources.size() <= 64, () -> "menus: 需要 1–64 个菜单文件");
         Map<String, YamlConfiguration> roots = new LinkedHashMap<>();
+        Map<String, CameraSettings> cameras = new LinkedHashMap<>();
         for (Map.Entry<String, String> entry : sources.entrySet()) {
             String id = entry.getKey();
             String source = entry.getValue();
@@ -44,6 +45,8 @@ public final class MenuCatalogParser {
                 roots.put(id, root);
                 continue;
             }
+            cameras.put(id, CameraSettings.parse(root, path));
+            root.set("Camera", null);
             if (Objects.equals(root.getString("Type"), "quest-demo")) {
                 roots.put(id, QuestDemoCompiler.compile(root, path));
             } else {
@@ -208,7 +211,15 @@ public final class MenuCatalogParser {
             } else {
                 throw Kt.error(path + ".Type: 使用 settings、settings-demo 或 canvas");
             }
-            menus.put(id, menu);
+            menus.put(
+                    id,
+                    new CatalogMenu(
+                            menu.id(),
+                            menu.defaultPage(),
+                            menu.settings(),
+                            menu.canvas(),
+                            menu.menuType(),
+                            cameras.get(id)));
         }
         String configuredMenu = config.getString("DefaultMenu");
         String defaultMenu = configuredMenu != null ? configuredMenu : "settings";

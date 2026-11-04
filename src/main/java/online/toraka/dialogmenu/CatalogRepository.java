@@ -18,6 +18,8 @@ public final class CatalogRepository {
                     "demo-dialogue",
                     "demo-boss",
                     "demo-quests",
+                    "demo-camera",
+                    "demo-camera-path",
                     "demo-fullscreen");
 
     private final File directory;

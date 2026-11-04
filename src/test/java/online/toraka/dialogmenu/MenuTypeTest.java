@@ -95,7 +95,7 @@ class MenuTypeTest {
             menus.put(id, source);
         }
         assertEquals(
-                5,
+                CatalogRepository.defaults().size(),
                 MenuCatalogParser.parse(MenuRepository.resource("catalog/config.yml"), menus)
                         .menus()
                         .size());

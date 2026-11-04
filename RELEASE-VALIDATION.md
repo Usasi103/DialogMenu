@@ -1,11 +1,20 @@
 # DialogMenu 公开版验证记录
 
-## 0.2.8 当前正式候选
+## 0.2.9 · 2026-11-04
+
+- Paper 26.3 build 142 beta、Java 25、Java 21 字节码；完整构建、220 项 JUnit、瘦身检查和部署调用方 API 检查通过，后两项均为 0 problem(s)。
+- 独立 CameraProbe 在目标 Paper 上通过 40 项断言：真实 NMS 生成/移动/删除包，原生 Dialog 编解码，刷新/翻页保留镜头，ESC/旧令牌/外部 Dialog/关闭/摄像机接管、设置搜索、移动、无效和成功重载、停用清理。世界没有添加摄像机实体；玩家位置、模式、背包和服务器摄像机均保留。
+- 匹配的原版客户端在 1440×900、GUI 2 加载正式同份资源，核对环绕、路线、页面点击与 ESC 恢复。通过外部辅助 agent 调用客户端原生 Screen mouseClicked / keyPressed 并读取帧缓冲及实际实体坐标；这些调用不是人工鼠标操作。第三方光影、多人压力、私有商店交易和衣帽间完整联动未在本轮客户端复测。
+- 坏配置重载场景的错误日志符合预期；离线隔离服的 Mojang / Paper 联网失败不属于插件异常。协议和画面证据位于服务器外 `~/.gradle-builds/DialogMenu/release-v0.2.9` 与工作区 `previews/dialog-camera/public`。
+- 清理：复用现有出站包观察器，保留一个会话调度器和单个空显示实体，删除重复退出清理；保留 CatalogMenu 的原四/五参数构造器供已有调用方使用。无新增共享库依赖或美术素材；公开包核实不含私有 HUD、衣帽间和专用素材。
+- 交付含正式 JAR、同份统一资源 ZIP、两套演示配置 ZIP 和 SHA256SUMS.txt；远端发布与目标服务器安装状态以最终交付报告及服务器外核验 JSON 为准。
+
+## 0.2.8 历史验证
 
 - 变更：掉落设置优先读取 ItemLoom 的 LootBeam 模块，保留独立 LootBeam 与旧 Ambience 回退；PickupNotifier 行为不变。
 - 已添加 9 项提供方优先级、类加载可见性和回退单测；`tools/build_selfdev.py --projects DialogMenu` 构建通过。
 - 产物：`dist/DialogMenu-0.2.8.jar`，SHA-256 `9dc50960e6a8f22a18e5f87b7f6c2070ac89c820e3dcf8ca3e20e6e6a99fc923`。
-- 公开 JAR 未包含私有 HUD、衣帽间或验证探针；当前候选尚未发布或部署。
+- 公开 JAR 未包含私有 HUD、衣帽间或验证探针；此处为该版本的历史构建记录；发布状态见对应 GitHub Release。
 
 ## 0.2.7 历史验证
 

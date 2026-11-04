@@ -91,6 +91,7 @@ public final class DialogMenu extends JavaPlugin {
         MenuRuntime.Startup startup = MenuRuntime.prepareStartup(getDataFolder());
         MenuRuntime.applyStartup(startup);
         manager.registerEvents(new DialogMenuListener(), this);
+        manager.registerEvents(new DialogCamera(), this);
         Events.listenOptional(
                 "net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent",
                 event -> Tasks.run(() -> ItemSources.changed()));
@@ -138,6 +139,7 @@ public final class DialogMenu extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        DialogCamera.shutdown();
         if (fullscreen != null) {
             fullscreen.close();
             fullscreen = null;

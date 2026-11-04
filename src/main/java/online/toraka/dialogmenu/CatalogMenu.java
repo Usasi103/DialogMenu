@@ -9,7 +9,17 @@ public record CatalogMenu(
         String defaultPage,
         MenuDefinition settings,
         Map<String, DialogTemplate> canvas,
-        MenuType menuType) {
+        MenuType menuType,
+        CameraSettings camera) {
+
+    public CatalogMenu(
+            String id,
+            String defaultPage,
+            MenuDefinition settings,
+            Map<String, DialogTemplate> canvas,
+            MenuType menuType) {
+        this(id, defaultPage, settings, canvas, menuType, CameraSettings.NONE);
+    }
 
     public CatalogMenu(
             String id,

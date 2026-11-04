@@ -79,6 +79,8 @@ class MenuCatalogTest {
                         "demo-dialogue",
                         "demo-boss",
                         "demo-quests",
+                        "demo-camera",
+                        "demo-camera-path",
                         "demo-fullscreen"),
                 catalog.menus().keySet());
         assertEquals(Set.of("intro", "confirm"), catalog.menus().get("demo-boss").pages());
@@ -158,12 +160,13 @@ class MenuCatalogTest {
     }
 
     @Test
-    @DisplayName("new installation creates five complete menus and preserves edits on restart")
-    void newInstallationCreatesFiveCompleteMenusAndPreservesEditsOnRestart() throws IOException {
+    @DisplayName("new installation creates all bundled menus and preserves edits on restart")
+    void newInstallationCreatesAllBundledMenusAndPreservesEditsOnRestart() throws IOException {
         CatalogRepository.exportIfNew(directory.toFile());
         assertTrue(CatalogRepository.selected(directory.toFile()));
         assertEquals(
-                5, Objects.requireNonNull(directory.resolve("menus").toFile().listFiles()).length);
+                CatalogRepository.defaults().size(),
+                Objects.requireNonNull(directory.resolve("menus").toFile().listFiles()).length);
         assertFalse(directory.resolve("menus/settings.yml").toFile().exists());
         assertTrue(directory.resolve("menus/demo-settings.yml").toFile().exists());
         assertFalse(directory.resolve("templates").toFile().exists());

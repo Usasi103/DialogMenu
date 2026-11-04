@@ -1,0 +1,11 @@
+name: CameraProbe
+version: '1.0'
+main: online.toraka.cameraprobe.CameraProbe
+api-version: '26.2'
+depend: [DialogMenu]
+commands:
+  cprobe:
+    permission: cameraprobe.admin
+permissions:
+  cameraprobe.admin:
+    default: op

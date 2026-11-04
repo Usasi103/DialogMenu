@@ -1,5 +1,8 @@
 # 一个菜单一个文件
 
+菜单文件根节点可配置 [Camera 自动背景镜头](CAMERA.md)，保持 Dialog 点击与翻页。
+
+
 每份菜单第一个配置项必须是 `MenuType: dialog` 或 `MenuType: fullscreen`。同一个 DialogMenu JAR 同时支持两种显示方式，但一个文件只能选一种，页面和按钮不能覆盖类型。Dialog 下的 `Type: settings` / `Type: canvas` 仅表示内容结构。
 
 全屏演示文件只包含 `MenuType: fullscreen` 与 `Preset: diagnostic`，通过 `/dmenu open demo-fullscreen` 打开；先在 fullscreen.yml 配置资源包服务地址。当前为固定诊断布局，不支持混入 Dialog 的 Pages、Elements 或 Icons。

@@ -187,6 +187,7 @@ public final class TemplateDialog {
     }
 
     private static void show(Player player, String id, Map<String, String> previous) {
+        if (!DialogCamera.prepare(player, id)) return;
         DialogTemplate template = Kt.getValue(MenuRuntime.templates(), id);
         Map<String, String> values = template.values(previous);
         Map<String, String> context = context(player, template, values);
@@ -209,7 +210,8 @@ public final class TemplateDialog {
                 new Session(token, id, values, actions, System.currentTimeMillis()));
         Component title = MenuImages.text(player).component(template.title());
         int width = template.width() + (template.hideFocus() ? 24 : 10);
-        player.showDialog(
+        DialogCamera.show(
+                player,
                 Dialog.create(
                         factory ->
                                 factory.empty()
@@ -232,6 +234,7 @@ public final class TemplateDialog {
                                                 DialogType.dialogList(
                                                                 RegistrySet.keySet(
                                                                         RegistryKey.DIALOG))
+                                                        .exitAction(DialogCamera.escape(player))
                                                         .build())));
     }
 

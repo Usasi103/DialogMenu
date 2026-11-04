@@ -1,0 +1,79 @@
+MenuType: dialog
+# /dmenu open demo-camera；Relative 使用打开时玩家眼睛位置的世界轴偏移。
+Version: 1
+Type: canvas
+DefaultPage: main
+Camera:
+  Mode: orbit
+  Relative: true
+  Duration: 20
+  Loop: true
+  Center: [0, 0, 0]
+  Radius: 6
+  Height: 3
+  StartAngle: 0
+Skin: stone
+Canvas:
+  Width: 552
+  Rows: 20
+  Background: none
+  HideFocusOutline: true
+Pages:
+  main:
+    Title: "环绕镜头"
+    Elements:
+      heading:
+        Position: [340, 3]
+        Width: 188
+        Text: "环绕镜头"
+        Color: '#ffffff'
+      description:
+        Position: [340, 6]
+        Width: 188
+        Rows: 5
+        Text: "背景镜头自动移动。点击按钮或切换页面，镜头会继续播放。"
+        Color: '#eeeeee'
+      refresh:
+        Type: button
+        Position: [340, 12]
+        Width: 188
+        Sprite: wide-button
+        Text: "点击测试"
+        Actions: ['message: 点击成功，镜头继续移动。', 'refresh']
+      next:
+        Type: button
+        Position: [340, 15]
+        Width: 188
+        Sprite: wide-button
+        Text: "下一页"
+        Actions: ['page: details']
+      close:
+        Type: button
+        Position: [340, 18]
+        Width: 188
+        Sprite: wide-button
+        Text: "关闭"
+        Actions: ['close']
+  details:
+    Title: "环绕镜头 · 第二页"
+    Elements:
+      description:
+        Position: [340, 5]
+        Width: 188
+        Rows: 6
+        Text: "同一菜单翻页时镜头进度保留。按 ESC 或点击关闭，恢复玩家视角。"
+        Color: '#ffffff'
+      back:
+        Type: button
+        Position: [340, 12]
+        Width: 188
+        Sprite: wide-button
+        Text: "返回"
+        Actions: ['page: main']
+      close:
+        Type: button
+        Position: [340, 15]
+        Width: 188
+        Sprite: wide-button
+        Text: "关闭"
+        Actions: ['close']

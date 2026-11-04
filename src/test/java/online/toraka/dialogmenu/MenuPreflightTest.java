@@ -185,7 +185,9 @@ class MenuPreflightTest {
         String settings = Files.readString(directory.resolve("menus/demo-settings.yml"));
         try (var ignored = providers()) {
             MenuFiles files = MenuFiles.collect(directory.toFile(), true);
-            assertEquals(5, files.startupCandidate().catalog().menus().size());
+            assertEquals(
+                    CatalogRepository.defaults().size(),
+                    files.startupCandidate().catalog().menus().size());
             LoadProblem problem = apply(files).getFirst();
             assertEquals(path, problem.path());
             assertEquals(6, problem.line(), "inline Width uses the original source mark");

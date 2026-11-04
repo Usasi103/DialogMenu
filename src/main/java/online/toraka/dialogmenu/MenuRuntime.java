@@ -53,6 +53,12 @@ public final class MenuRuntime {
         return catalogRepository != null ? catalogRepository.current() : null;
     }
 
+    public static CameraSettings camera(String id) {
+        MenuCatalog active = catalog();
+        CatalogMenu menu = active == null ? null : active.menus().get(id);
+        return menu == null ? CameraSettings.NONE : menu.camera();
+    }
+
     public static Map<String, DialogTemplate> templates() {
         MenuCatalog catalog = catalog();
         if (catalog != null) {
@@ -280,6 +286,7 @@ public final class MenuRuntime {
     }
 
     private static void install(MenuCandidate next, boolean refresh) {
+        if (refresh) DialogCamera.shutdown();
         fullscreenSettings = next.fullscreen();
         animations = next.animations();
         if (next.catalog() != null) {

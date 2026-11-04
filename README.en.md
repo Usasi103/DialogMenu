@@ -1,5 +1,7 @@
 # DialogMenu · Minecraft Dialog and Fullscreen Menus
 
+Clickable native Dialogs support an [automatic background camera](docs/guides/CAMERA.md): `/dmenu open demo-camera` for orbiting or `/dmenu open demo-camera-path` for a route.
+
 Custom item sources include ItemLoom: `source:IL:<ID>` creates viewer-aware display copies; legacy NI prefixes resolve to ItemLoom.
 
 [Simplified Chinese](README.md) · **English**
@@ -54,7 +56,7 @@ Settings demo choices last for the current preview and reset when reopened. Bala
 
 ## Installation
 
-**DialogMenu 0.2.6** targets **Paper and vanilla client 26.3**, uses Java 25 for the build and server, and emits Java 21 bytecode for its main source. Menu skins require the matching resource pack; players can use the vanilla client. The older 1.21.11 / 26.2 checks remain in the [historical compatibility record](docs/development/PAPER-1.21.11.md).
+**DialogMenu 0.2.9** targets **Paper and vanilla client 26.3**, uses Java 25 for the build and server, and emits Java 21 bytecode for its main source. Menu skins require the matching resource pack; players can use the vanilla client. The older 1.21.11 / 26.2 checks remain in the [historical compatibility record](docs/development/PAPER-1.21.11.md).
 
 The source is plain Java with bundled Keystone helpers and version-matched NMS. No separate fullscreen plugin or TorakaHud is required. Before upgrading, add `MenuType: dialog` as the first key of existing menu files; do not add it to the Version 3 global config.yml. See the [release validation record (Chinese)](RELEASE-VALIDATION.md) for tested boundaries.
 
@@ -65,7 +67,7 @@ The source is plain Java with bundled Keystone helpers and version-matched NMS. 
 
 Release 0.1.20 and earlier still require the separate matching resource pack and a manual merge. See the [resource-pack guide](docs/wiki/resource-pack.md) for installation paths, conflict handling, and delivery configuration.
 
-A fresh installation creates the default configuration and five example menus. To enable fullscreen, set pack-bind, pack-port, and a player-accessible HTTP(S) base pack-url in fullscreen.yml. The embedded fullscreen pack is offered when opening the interface and must load first. See the [fullscreen guide (Chinese)](docs/guides/FULLSCREEN.md). Existing configurations are preserved. After editing, run `/dmenu check`, then `/dmenu reload` to apply the changes. Invalid configuration leaves the previous working menu active.
+A fresh installation creates the default configuration and seven example menus. To enable fullscreen, set pack-bind, pack-port, and a player-accessible HTTP(S) base pack-url in fullscreen.yml. The embedded fullscreen pack is offered when opening the interface and must load first. See the [fullscreen guide (Chinese)](docs/guides/FULLSCREEN.md). Existing configurations are preserved. After editing, run `/dmenu check`, then `/dmenu reload` to apply the changes. Invalid configuration leaves the previous working menu active.
 
 ## Create a menu
 
