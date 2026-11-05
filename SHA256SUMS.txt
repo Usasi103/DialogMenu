@@ -1,2 +1,2 @@
-22ec088cb64f53c12a3148d123cbfe7f314af3c92c20cd8f327632cb62213f8b  DialogMenu-0.2.11.jar
-2036aba83572ac1aaef9c81ed9dd82c7c8c3d5d66a04314fd34392d8f465f877  DialogMenu-resourcepack-0.2.11.zip
+134df74427cdd4cdb26bd50c2787a578c8d805082008f39d66fa19809a6266cb  DialogMenu-0.2.12.jar
+2048efa3393e86f27cf7276b8f5d8fbeb3a40e0f8ffe00da14ba432c2f128f2c  DialogMenu-resourcepack-0.2.12.zip

@@ -60,7 +60,7 @@ class CanvasTransitionTest {
     }
 
     @Test
-    void stateColourEncodesOffsetAndOpacityForBand193() {
+    void stateColourEncodesOffsetAndOpacityForBand300() {
         var state = new CanvasTransition.State(-3, 128, false);
         assertEquals(125 << 16 | 128 << 8 | 216, state.color());
         assertEquals(128 + 32, new CanvasTransition.State(32, 255, false).color() >> 16);

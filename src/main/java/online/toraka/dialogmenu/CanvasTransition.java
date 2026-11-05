@@ -34,7 +34,7 @@ public record CanvasTransition(int stagger, int enter, int exit, int distance) {
             return alpha > 0;
         }
 
-        /** Vertex colour read by the GUI shader on position band 193: R offset+128, G alpha. */
+        /** Vertex colour read by the GUI shader on position band 300: R offset+128, G alpha. */
         int color() {
             return (offset + 128) << 16 | alpha << 8 | 216;
         }

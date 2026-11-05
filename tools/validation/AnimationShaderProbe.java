@@ -71,12 +71,12 @@ public final class AnimationShaderProbe {
         }
         return v;
     }
-    // Canvas fade-and-slide: glyphs shifted by the transition font onto band 193, RGB = offset+128/alpha/216.
+    // Canvas fade-and-slide: glyphs shifted by the transition font onto band 300, RGB = offset+128/alpha/216.
     static float[] moving(int offset,int alpha,int shift,int marker) {
         float[] v=new float[36];int[][] c={{0,0},{0,1},{1,1},{1,0}};
         for(int i=0;i<4;i++) {
             int[] q=c[(i+shift)%4];int j=i*9;
-            v[j]=14+q[0]*36-3162112;v[j+1]=14+q[1]*36;
+            v[j]=14+q[0]*36-4915200;v[j+1]=14+q[1]*36;
             v[j+3]=(offset+128)/255f;v[j+4]=alpha/255f;v[j+5]=marker/255f;v[j+6]=1;
             v[j+7]=(23+q[0]*16+.5f)/256;v[j+8]=(49+q[1]*16+.5f)/256;
         }
@@ -120,17 +120,17 @@ public final class AnimationShaderProbe {
             glBeginTransformFeedback(GL_POINTS);glDrawArrays(GL_POINTS,0,4);glEndTransformFeedback();
             float[] out=new float[20];glGetBufferSubData(GL_TRANSFORM_FEEDBACK_BUFFER,0,out);
             for(int i=0;i<4;i++) {
-                double ex=v[i*9]+3162112+offset,ey=v[i*9+1];
+                double ex=v[i*9]+4915200+offset,ey=v[i*9+1];
                 if(Math.abs(out[i*5]-ex)>.02 || Math.abs(out[i*5+1]-ey)>.02 || Math.abs(out[i*5+4]-alpha/255.0)>.00001)
-                    throw new AssertionError("Band 193 offset="+offset+" alpha="+alpha+" vertex="+i+" actual="+Arrays.toString(out));
+                    throw new AssertionError("Band 300 offset="+offset+" alpha="+alpha+" vertex="+i+" actual="+Arrays.toString(out));
             }
             slides++;
         }
-        // Band 193 without the 216 marker is ordinary text and must stay where the CPU put it.
+        // Band 300 without the 216 marker is ordinary text and must stay where the CPU put it.
         float[] unmarked=moving(6,128,0,215);glBufferData(GL_ARRAY_BUFFER,unmarked,GL_STREAM_DRAW);
         glBeginTransformFeedback(GL_POINTS);glDrawArrays(GL_POINTS,0,4);glEndTransformFeedback();
         float[] plain=new float[20];glGetBufferSubData(GL_TRANSFORM_FEEDBACK_BUFFER,0,plain);
-        for(int i=0;i<4;i++)if(plain[i*5]!=unmarked[i*9] || plain[i*5+4]!=-1)throw new AssertionError("Unmarked band 193 text changed");
+        for(int i=0;i<4;i++)if(plain[i*5]!=unmarked[i*9] || plain[i*5+4]!=-1)throw new AssertionError("Unmarked band 300 text changed");
         glDisable(GL_RASTERIZER_DISCARD);
         p=program(true);setup(p,modern,true);glViewport(0,0,64,64);glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);
         glEnable(GL_BLEND);glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
@@ -147,11 +147,11 @@ public final class AnimationShaderProbe {
             glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);glBufferData(GL_ARRAY_BUFFER,moving(offset,alpha,0,216),GL_STREAM_DRAW);
             glDrawArrays(GL_TRIANGLE_FAN,0,4);glReadPixels(32,32,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixel);
             int value=pixel.get(0)&255;
-            if(Math.abs(value-alpha)>1)throw new AssertionError("Band 193 blend offset="+offset+" alpha="+alpha+" rgb="+value);
+            if(Math.abs(value-alpha)>1)throw new AssertionError("Band 300 blend offset="+offset+" alpha="+alpha+" rgb="+value);
             blends++;
         }
         if(glGetError()!=GL_NO_ERROR)throw new AssertionError("OpenGL error");
-        System.out.println("PASS: "+cases+" GPU preset/phase/vertex-order cases; "+fades+" alpha blend samples; "+slides+" band 193 slide cases, "+blends+" band 193 blend samples; ordinary GUI isolated");
+        System.out.println("PASS: "+cases+" GPU preset/phase/vertex-order cases; "+fades+" alpha blend samples; "+slides+" band 300 slide cases, "+blends+" band 300 blend samples; ordinary GUI isolated");
         glfwDestroyWindow(window);glfwTerminate();pack.close();client.close();
     }
 }

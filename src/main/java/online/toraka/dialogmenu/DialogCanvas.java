@@ -105,7 +105,7 @@ public final class DialogCanvas {
             double progress,
             int group) {}
 
-    /** Shifts a moving sprite onto position band 193 (193 * 16384); the GUI shader moves it back. */
+    /** Shifts a moving sprite onto position band 300 (300 * 16384); the GUI shader moves it back. */
     public static final Key TRANSITION_FONT = Key.key("dialogmenu_settings:transition");
 
     private static final Key BOUNDS_FONT = Key.key("dialogmenu_settings:native_bounds");

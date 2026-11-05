@@ -1,5 +1,13 @@
 # DialogMenu 公开版验证记录
 
+## 0.2.12 · 2026-11-05
+
+- 原因：同步私有版时，对 TorakaHud 合成后的 `text.vsh` 运行 `AnimationShaderProbe` 失败（未带标记的坐标带 193 顶点被改动）。TorakaHud `CanvasPack` 的 ActionBar 节点使用坐标带 64–255（`FIRST_BAND = 64`、`MAX_NODES = 192`），与 0.2.11 的坐标带 193 重叠。转场改用坐标带 300；只读核对公开版、私有版、TorakaHud、Quest 源码及 test_server 已部署资源包，256–409 范围内没有其他使用者。
+- 先 `formatSources` 再完整 `build`：232 项 JUnit 通过（0 跳过、0 失败）；同源码完整／瘦身 JAR 对照为 0 problem(s)。目标 Paper 26.3 build142，主源码 Java21 字节码。
+- `AnimationShaderProbe` 对 0.2.12 JAR 内置资源包运行通过：14336 个预设/相位/顶点顺序用例、512 个混合采样、13520 个坐标带 300 位移用例、768 个混合采样，普通 GUI 文字和未带标记的坐标带 300 顶点保持原样。JAR 内 `plugin.yml` 为 0.2.12，`text.vsh` 含坐标带 300 分支、已无 193 分支，`transition` 字体位移 ±4915200。
+- 未验证：与 0.2.11 相同，尚未在原版客户端上实测点击、悬停、边界字形和 ESC；私有版部署后复核。
+- 0.2.11 的标签、Release 与附件保留不动，下方 0.2.11 记录按当时内容保留。
+
 ## 0.2.11 · 2026-11-05
 
 - 先 `formatSources` 再完整 `build`：232 项 JUnit 通过（0 跳过、0 失败），新增 `CanvasTransitionTest` 9 项，覆盖分组时序、颜色编码、到位帧与静态画布逐字节相同、首帧保留点击区、只绘制到位文字、根部/子页继承、解析与 `animations.yml` 取值校验。同源码完整／瘦身 JAR 对照为 0 problem(s)。目标 Paper 26.3 build142，主源码 Java21 字节码。

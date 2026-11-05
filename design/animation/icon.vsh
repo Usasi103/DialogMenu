@@ -7,10 +7,11 @@ void dm_animation_vertex() {
     if (ProjMat[3][3] < 0.5) return;
     int band = int(floor(-Position.x / 16384.0 + 0.5));
     ivec3 code = ivec3(round(Color.rgb * 255.0));
-    // Band 193, RGB = offset+128/opacity/216: canvas fade-and-slide for bitmap glyphs of any size.
-    if (band == 193 && code.b == 216) {
+    // Band 300, RGB = offset+128/opacity/216: canvas fade-and-slide for bitmap glyphs of any size.
+    // 300 lies outside TorakaHud (16..35, 64..255), Quest (8) and the CJK bands (200..276).
+    if (band == 300 && code.b == 216) {
         vec3 moved = Position;
-        moved.x += 3162112.0 + float(code.r - 128);
+        moved.x += 4915200.0 + float(code.r - 128);
         gl_Position = ProjMat * ModelViewMat * vec4(moved, 1.0);
         vertexColor = vec4(1.0, 1.0, 1.0, Color.a);
         dmAnimationAlpha = float(code.g) / 255.0;
