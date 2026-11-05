@@ -1,0 +1,118 @@
+MenuType: dialog
+
+# 画布淡入位移演示：/dmenu open demo-transition
+# 元素按 Group 分组依次入场；点击“下一页”或 × 时按反序离场，播完再换页或关闭。ESC 直接关闭。
+# 时长单位为服务器 tick（20 tick = 1 秒），位移单位为 GUI 像素；省略的字段继承 animations.yml 的 transition。
+Version: 1 # 配置格式版本，保持当前值
+Type: canvas # 自由画布菜单
+DefaultPage: main # 打开菜单时首先显示的页面 ID
+Skin: stone # 内置皮肤
+Canvas:
+  Width: 552
+  Rows: 20
+  Background: panel # 背景属于第 0 组
+  HideFocusOutline: true
+Transition: # 写在菜单根部时所有子页共用；子页可写自己的 Transition 整段覆盖
+  Type: fade_slide # fade_slide 淡入位移；none 关闭本菜单的转场
+  Stagger: 1 # 每组比上一组晚几 tick 开始
+  Enter: 4 # 每组入场时长（tick）
+  Exit: 3 # 每组离场时长（tick）
+  Distance: 6 # 位移距离（GUI 像素）：入场从左侧滑入，离场继续向右滑出
+Pages:
+  main:
+    Title: "转场演示 · 第一页"
+    Elements:
+      title:
+        Group: 0 # 0–15，省略为 0；数字越大越晚入场、越早离场
+        Position: [24, 1]
+        Width: 400
+        Text: "画布淡入位移"
+        FontSize: 16
+        Bold: true
+        Color: "#eeeeee"
+      close:
+        Group: 0
+        Type: button
+        Position: [522, 1]
+        Sprite: close
+        Text: "×"
+        Actions: ["close"] # 先播放离场，再关闭
+      emblem:
+        Group: 1
+        Type: sprite
+        Position: [24, 4]
+        Sprite: emblem
+      divider:
+        Group: 1
+        Type: sprite
+        Position: [156, 4]
+        Sprite: divider
+      intro:
+        Group: 2
+        Position: [156, 6]
+        Width: 348
+        Rows: 4
+        Text:
+          - "元素按分组依次出现：每组淡入并从左侧滑入。"
+          - "文字在本组图形到位后显示。"
+          - "点击下方按钮，本页按反序离场后进入下一页。"
+      reward-a:
+        Group: 3
+        Type: sprite
+        Position: [156, 11]
+        Sprite: reward
+      reward-b:
+        Group: 3
+        Type: sprite
+        Position: [192, 11]
+        Sprite: reward
+      reward-c:
+        Group: 3
+        Type: sprite
+        Position: [228, 11]
+        Sprite: reward
+      next:
+        Group: 4
+        Type: button
+        Position: [156, 16]
+        Sprite: wide-button
+        Text: "下一页"
+        Actions: ["page: detail"] # 先播放本页离场，再播放下一页入场
+  detail:
+    Title: "转场演示 · 第二页"
+    Elements:
+      title:
+        Position: [24, 1]
+        Width: 400
+        Text: "离场与关闭"
+        FontSize: 16
+        Bold: true
+        Color: "#eeeeee"
+      close:
+        Type: button
+        Position: [522, 1]
+        Sprite: close
+        Text: "×"
+        Actions: ["close"]
+      divider:
+        Group: 1
+        Type: sprite
+        Position: [24, 4]
+        Sprite: divider
+      notes:
+        Group: 2
+        Position: [24, 6]
+        Width: 500
+        Rows: 6
+        Text:
+          - "× 按钮、换页和打开其他菜单都会先播放离场，再执行动作。"
+          - "离场期间点击无效；ESC 由客户端直接关闭，不播放离场。"
+          - "同页刷新直接显示最终画面，不重播入场。"
+          - "在 animations.yml 的 transition.enabled 可全局关闭转场。"
+      back:
+        Group: 3
+        Type: button
+        Position: [24, 16]
+        Sprite: wide-button
+        Text: "返回第一页"
+        Actions: ["page: main"]

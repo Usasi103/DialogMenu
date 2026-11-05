@@ -20,6 +20,7 @@ public final class CatalogRepository {
                     "demo-quests",
                     "demo-camera",
                     "demo-camera-path",
+                    "demo-transition",
                     "demo-fullscreen");
 
     private final File directory;

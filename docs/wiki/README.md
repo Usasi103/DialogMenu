@@ -63,6 +63,6 @@ settings 子页的 `Renderer: canvas` 指设置界面的字体画布；它与整
 
 ## 核对依据
 
-主要实现：`MenuCatalog.kt`、`SimpleMenuParser.kt`、`DialogTemplates.kt`、`MenuDialog.kt`、`TemplateDialog.kt`、`ItemMenuPage.kt`、`MenuResources.kt`。旧说明中的“一页一个文件”属于旧格式。
+主要实现：`MenuCatalogParser.java`、`SimpleMenuParser.java`、`TemplateParser.java`、`TemplateRenderer.java`、`CanvasTransition.java`、`MenuDialog.java`、`TemplateDialog.java`、`ItemMenuPage.java`、`MenuResources.java`。旧说明中的“一页一个文件”属于旧格式。
 
-文档核对日期：2026-09-24。示例校验范围见 [维护说明](MAINTAINING.md)。
+文档核对日期：2026-11-05。示例校验范围见 [维护说明](MAINTAINING.md)。

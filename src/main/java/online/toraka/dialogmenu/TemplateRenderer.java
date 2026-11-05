@@ -120,6 +120,7 @@ public final class TemplateRenderer {
             if (!visible(element, values)) {
                 continue;
             }
+            canvas.group(template.group(element.id()));
             boolean selected = element.selected() != null && element.selected().matches(values);
             SpriteCase chosen = null;
             for (SpriteCase candidate : element.cases()) {

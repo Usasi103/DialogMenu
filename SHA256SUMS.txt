@@ -1,3 +1,2 @@
-816eb231de5f2db5fb90cf5afebcd305cb54f89440acc55f1b38ad381d6f648f  DialogMenu-0.2.10.jar
-a58cd5db5748b06a577d4d0040eaa23f6ff9c0ac57f776beb032a45784211895  DialogMenu-resourcepack-0.2.10.zip
-83beb152d95d71151a737c254efbc1e097c3801bf4e5ea661a0a3c6356389cc7  DialogMenu-camera-menus-0.2.10.zip
+22ec088cb64f53c12a3148d123cbfe7f314af3c92c20cd8f327632cb62213f8b  DialogMenu-0.2.11.jar
+2036aba83572ac1aaef9c81ed9dd82c7c8c3d5d66a04314fd34392d8f465f877  DialogMenu-resourcepack-0.2.11.zip

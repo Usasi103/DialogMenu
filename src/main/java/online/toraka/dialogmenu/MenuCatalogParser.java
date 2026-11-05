@@ -166,6 +166,7 @@ public final class MenuCatalogParser {
                                 "Canvas",
                                 "Variables",
                                 "Placeholders",
+                                "Transition",
                                 "Pages"),
                         path);
                 Map<String, DialogTemplate> templates = new LinkedHashMap<>();
@@ -180,13 +181,20 @@ public final class MenuCatalogParser {
                                     "Canvas",
                                     "Variables",
                                     "Placeholders",
+                                    "Transition",
                                     "Elements"),
                             path + ".Pages." + page);
                     YamlConfiguration compiled = new YamlConfiguration();
                     compiled.set("MenuType", MenuType.DIALOG.id());
                     compiled.set("Version", 1);
                     for (String key :
-                            Kt.listOf("Title", "Skin", "Canvas", "Variables", "Placeholders")) {
+                            Kt.listOf(
+                                    "Title",
+                                    "Skin",
+                                    "Canvas",
+                                    "Variables",
+                                    "Placeholders",
+                                    "Transition")) {
                         if (root.contains(key)) {
                             put(compiled, key, root.get(key));
                         }

@@ -15,6 +15,7 @@
 | SelectedSprite | 可省略 | 选中时替换的内置贴图，尺寸必须与原贴图相同；可调宽度的按钮会把它拼成同一宽度，见下方 button |
 | Permission | 可省略 | 可点击元素的权限；不使元素隐藏 |
 | Actions | button 必填、位图 sprite 可选，最多 64 条 | [动作参考](actions.md) |
+| Group | 0–15；默认 0 | 淡入位移转场的组号，页面或菜单须写 Transition；数字越大越晚入场、越早离场 |
 
 配置只应使用对应类型有意义的字段。sprite 不绘制 Text，text 不使用 Sprite，Permission 对非按钮不提供可见性控制。
 

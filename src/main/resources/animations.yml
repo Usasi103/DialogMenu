@@ -26,3 +26,15 @@ presets:
   spin: {}
   float_in: {}
   float_out: {}
+
+# 画布（Type: canvas）淡入位移的默认值；单位是 tick（1 tick = 50 毫秒）和 GUI 像素。
+# 只有写了 Transition 的画布页面才会播放；菜单页面里同名字段会覆盖这里的值。
+# 入场：第 n 组晚 n × stagger 开始，用 enter 从左侧 -distance 滑到原位并淡入。
+# 离场：按反序分组，用 exit 继续向右滑 distance 并淡出，播完才执行关闭或跳转。
+# 原版文字没有透明度，文字在本组到位后才显示，离场开始时隐藏。ESC 直接关闭，不播放离场。
+transition:
+  enabled: true # false 关闭全部画布转场，菜单立即显示和跳转
+  stagger: 1 # 组间隔，0–20 tick
+  enter: 4 # 每组入场时长，1–40 tick
+  exit: 3 # 每组离场时长，1–40 tick
+  distance: 6 # 位移，0–32 像素

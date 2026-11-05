@@ -209,6 +209,7 @@ final class ResourcePackPackets {
         if (bound != null) {
             DialogCamera.sent(bound, packet);
             AnimationDialog.sent(bound, packet);
+            TemplateDialog.sent(bound, packet);
             outgoing(bound, packet);
         }
         if (!packet.getClass().getSimpleName().equals("ClientboundLoginFinishedPacket")) {

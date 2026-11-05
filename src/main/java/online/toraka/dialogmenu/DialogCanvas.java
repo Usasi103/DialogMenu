@@ -97,7 +97,28 @@ public final class DialogCanvas {
     public record Slice(int glyph, int width, int advance) {}
 
     private record Sprite(
-            int x, int row, Skin skin, String action, AnimationPreset preset, double progress) {}
+            int x,
+            int row,
+            Skin skin,
+            String action,
+            AnimationPreset preset,
+            double progress,
+            int group) {}
+
+    /** Shifts a moving sprite onto position band 193 (193 * 16384); the GUI shader moves it back. */
+    public static final Key TRANSITION_FONT = Key.key("dialogmenu_settings:transition");
+
+    private static final Key BOUNDS_FONT = Key.key("dialogmenu_settings:native_bounds");
+
+    /** Invisible square bounds glyphs of {@code native_bounds}: one, two, three and four rows. */
+    private record Bounds(String glyph, int size, int advance) {}
+
+    private static final List<Bounds> BOUNDS =
+            List.of(
+                    new Bounds("\uF100", 9, 10),
+                    new Bounds("\uF10C", 18, 19),
+                    new Bounds("\uF118", 27, 28),
+                    new Bounds("\uF124", 36, 37));
 
     /** Applies fixed-start, speed-scaled timing to a bitmap sprite. Time is in seconds. */
     public void animatedSprite(
@@ -119,11 +140,12 @@ public final class DialogCanvas {
             String action,
             boolean raised,
             int textSize,
-            boolean bold) {
+            boolean bold,
+            int group) {
 
         /** {@code copy(x = x, text = text)}. */
         Label moved(float at, MeasuredText replacement) {
-            return new Label(at, row, replacement, color, action, raised, textSize, bold);
+            return new Label(at, row, replacement, color, action, raised, textSize, bold, group);
         }
     }
 
@@ -141,6 +163,46 @@ public final class DialogCanvas {
     private final List<Label> labels = new ArrayList<>();
     private final List<Hit> hits = new ArrayList<>();
     private final Map<String, Component> tooltips = new HashMap<>();
+
+    private int group;
+    private CanvasTransition transition;
+    private CanvasTransition.Direction direction = CanvasTransition.Direction.ENTER;
+    private int tick;
+
+    /** Elements added after this call belong to transition group {@code value} (0–15). */
+    public void group(int value) {
+        Kt.require(
+                value >= 0 && value <= CanvasTransition.MAX_GROUP, () -> "转场分组需要 0–15，当前 " + value);
+        group = value;
+    }
+
+    /**
+     * The next {@link #build()} draws {@code at} ticks into a fade-and-slide transition. {@code
+     * null} draws every group settled, byte-identical to a canvas that never used groups. Click
+     * regions always stay at their final positions.
+     */
+    public void transition(CanvasTransition value, CanvasTransition.Direction way, int at) {
+        Kt.require(value == null || way != null && at >= 0);
+        transition = value;
+        direction = way != null ? way : CanvasTransition.Direction.ENTER;
+        tick = at;
+    }
+
+    /** The highest group of any transition-capable element; exits start with this group. */
+    public int lastGroup() {
+        int last = 0;
+        for (Sprite sprite : sprites) {
+            if (sprite.preset() == null) last = Math.max(last, sprite.group());
+        }
+        for (Label label : labels) last = Math.max(last, label.group());
+        return last;
+    }
+
+    /** Null when the element draws normally: no transition, or an icon with its own preset. */
+    private CanvasTransition.State motion(int elementGroup, AnimationPreset preset, int last) {
+        if (transition == null || preset != null) return null;
+        return transition.state(elementGroup, direction, tick, last);
+    }
 
     /** The click grid, glyph and label share the same tooltip. */
     public void tooltip(String action, Component text) {
@@ -195,7 +257,7 @@ public final class DialogCanvas {
     }
 
     public void sprite(int x, int row, Skin skin, String action) {
-        sprites.add(new Sprite(x, row, theme.skin(skin), action, null, 1));
+        sprites.add(new Sprite(x, row, theme.skin(skin), action, null, 1, group));
         if (action != null) {
             hits.add(new Hit(x, row, skin.width(), skin.rows(), action));
         }
@@ -212,7 +274,7 @@ public final class DialogCanvas {
             throw new IllegalArgumentException("Animated icons require one 36px square glyph");
         if (preset == null) throw new IllegalArgumentException("Animation preset is required");
         if (!preset.frame(progress).visible()) return;
-        sprites.add(new Sprite(x, row, skin, action, preset, progress));
+        sprites.add(new Sprite(x, row, skin, action, preset, progress, group));
         if (action != null) hits.add(new Hit(x - 22, row, 80, 6, action));
     }
 
@@ -282,7 +344,8 @@ public final class DialogCanvas {
                         action,
                         raised,
                         textSize,
-                        bold));
+                        bold,
+                        group));
     }
 
     public void button(int x, int row, Skin skin, String label, String action) {
@@ -313,7 +376,8 @@ public final class DialogCanvas {
                         action,
                         true,
                         textSize,
-                        bold));
+                        bold,
+                        group));
     }
 
     /** The status and both switch halves share the existing toggle action. */
@@ -421,6 +485,7 @@ public final class DialogCanvas {
     public Component build() {
         TextComponent.Builder result = Component.text();
         int lineWidth = width + WRAP_SLACK;
+        int last = transition != null ? lastGroup() : 0;
         for (int row = 0; row < rows; row++) {
             // Hit advances come first so getStyleAtWidth sees a positive, monotonic click grid.
             // Following negative advances paint the visual layers on the same coordinates.
@@ -457,9 +522,13 @@ public final class DialogCanvas {
                 if (row != sprite.row()) {
                     continue;
                 }
+                CanvasTransition.State moving = motion(sprite.group(), sprite.preset(), last);
+                if (moving != null && !moving.visible()) continue;
+                boolean shifted = moving != null && !moving.settled();
                 result.append(space(sprite.x()));
                 if (sprite.preset() != null)
                     result.append(Component.text("\uE000").font(sprite.skin().font()));
+                if (shifted) result.append(Component.text("\uE000").font(TRANSITION_FONT));
                 for (Slice slice : slices(sprite.skin())) {
                     Component glyph =
                             Component.text(String.valueOf((char) slice.glyph()))
@@ -469,6 +538,7 @@ public final class DialogCanvas {
                         glyph =
                                 glyph.color(
                                         TextColor.color(sprite.preset().color(sprite.progress())));
+                    if (shifted) glyph = glyph.color(TextColor.color(moving.color()));
                     if (sprite.action() != null) {
                         glyph = interactive(glyph, sprite.action());
                     }
@@ -480,6 +550,7 @@ public final class DialogCanvas {
                 if (sprite.preset() != null) {
                     result.append(Component.text("\uE001").font(sprite.skin().font()));
                 }
+                if (shifted) result.append(Component.text("\uE001").font(TRANSITION_FONT));
                 result.append(space(-sprite.x() - sprite.skin().width()));
             }
             // Space-only rows lack the CPU draw bounds required by modern client hit testing.
@@ -501,8 +572,20 @@ public final class DialogCanvas {
                     result.append(space(-at - 37));
                 }
             }
+            for (Sprite sprite : sprites) {
+                CanvasTransition.State moving = motion(sprite.group(), sprite.preset(), last);
+                if (moving != null
+                        && !moving.settled()
+                        && (moving.visible() || sprite.action() != null))
+                    transitionBounds(result, sprite, row);
+            }
             for (Label label : labels) {
                 if (label.row() != row) {
+                    continue;
+                }
+                // Vanilla text colour carries no opacity: a label waits until its group settles.
+                if (transition != null
+                        && !transition.state(label.group(), direction, tick, last).settled()) {
                     continue;
                 }
                 result.append(space(label.x()));
@@ -531,6 +614,35 @@ public final class DialogCanvas {
             }
         }
         return result.build().shadowColor(ShadowColor.none());
+    }
+
+    /**
+     * A moving sprite is drawn far off-screen on the CPU and moved back by the shader. Invisible
+     * bounds glyphs at its final position keep the row inside the client's draw bounds; for a
+     * clickable sprite they cover its whole cell so hit testing keeps working while it moves. A
+     * glyph line holds up to four rows, so taller sprites get another strip every fourth row.
+     */
+    private void transitionBounds(TextComponent.Builder result, Sprite sprite, int row) {
+        int offset = row - sprite.row();
+        int height = sprite.skin().rows();
+        if (offset < 0 || offset >= height || offset % 4 != 0) return;
+        if (sprite.action() == null && offset != 0) return;
+        int strip = Math.min(4, height - offset) * 9;
+        int span =
+                sprite.action() == null ? 9 : Math.min(strip, Math.max(9, sprite.skin().width()));
+        Bounds bounds = BOUNDS.getFirst();
+        for (Bounds candidate : BOUNDS) if (candidate.size() <= span) bounds = candidate;
+        int width = sprite.action() == null ? bounds.size() : sprite.skin().width();
+        int count = Math.max(1, (width + bounds.size() - 1) / bounds.size());
+        for (int cell = 0; cell < count; cell++) {
+            int at =
+                    sprite.x() + Math.min(cell * bounds.size(), Math.max(0, width - bounds.size()));
+            Component glyph = Component.text(bounds.glyph()).font(BOUNDS_FONT);
+            if (sprite.action() != null) glyph = interactive(glyph, sprite.action());
+            result.append(space(at));
+            result.append(glyph);
+            result.append(space(-at - bounds.advance()));
+        }
     }
 
     /** The glyphs a sprite paints left to right: its slices, else its equal texture columns. */

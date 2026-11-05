@@ -1,5 +1,13 @@
 # DialogMenu 公开版验证记录
 
+## 0.2.11 · 2026-11-05
+
+- 先 `formatSources` 再完整 `build`：232 项 JUnit 通过（0 跳过、0 失败），新增 `CanvasTransitionTest` 9 项，覆盖分组时序、颜色编码、到位帧与静态画布逐字节相同、首帧保留点击区、只绘制到位文字、根部/子页继承、解析与 `animations.yml` 取值校验。同源码完整／瘦身 JAR 对照为 0 problem(s)。目标 Paper 26.3 build142，主源码 Java21 字节码。
+- `AnimationShaderProbe` 对最终 JAR 内置资源包运行：原有 14336 个预设/相位/顶点顺序用例和 512 个混合采样不变；新增坐标带 193 的 13520 个位移用例和 768 个混合采样，普通 GUI 文字及未带标记的坐标带 193 顶点保持原样。
+- 已核对 JAR：`plugin.yml` 版本 0.2.11，含 `demo-transition`、`animations.yml` 的 `transition` 段、`CanvasTransition`，内置资源包的 `text.vsh` 含坐标带 193 分支、`dialogmenu_settings:transition` 字体位移 ±3162112；不含私有 HUD、衣帽间或专用素材标记。
+- 未验证：本版没有在原版客户端上实测。每 tick 重发 Dialog 时的点击与悬停表现、平移图形在客户端 CPU 裁切下的边界字形效果、ESC 退出按钮，需要在私有版部署后用真实客户端复核。
+- 清理／保留：转场只扩展现有 `dm_animation_vertex()`，不新增着色器入口；复用 `native_bounds` 字形，无新增图片。修正 `animations.yml` 根节点错误提示的乱码；wiki “核对依据”改为当前 Java 文件。保留 `TemplateDialog` 原有令牌与十分钟过期规则；原有未跟踪 Keystone0.3.4 JAR 保留、不提交。
+
 ## 0.2.10 · 2026-11-04
 
 - 完整格式／构建、223 项 JUnit、同源码完整／瘦身 JAR 对照与部署调用方 API 检查通过，后两项为 0 problem(s)。目标保持 Paper 26.3 build142，主源码 Java21 字节码。

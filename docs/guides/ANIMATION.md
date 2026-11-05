@@ -1,4 +1,6 @@
-# 原生 Dialog 图标动画
+# 原生 Dialog 动画
+
+本页包括两部分：14 个图标动画预设，以及 canvas 菜单的[画布淡入位移](#画布淡入位移canvas-菜单)入场／离场。
 
 `/dmenu open demo-animation` 打开淡入演示。可在界面里选择上一个／下一个效果、重播，或直接指定预设，例如 `/dmenu open demo-animation spin`。`main` 保留为淡入的别名。关闭按钮和 ESC 都会停止播放。
 
@@ -59,7 +61,7 @@ canvas.animatedSprite(x, row, skin, AnimationPreset.SPIN,
         timing, elapsedTicks / 20.0, action);
 ```
 
-调用方负责调度、分组、循环和会话取消；`timing.actualEnd()` 可用于确定完成时刻。循环通过调用方重置已过时间实现。`animations.yml` 配置预设时间，但不会自动为已有 YAML 菜单添加动画；现有菜单没有通用 `Animation:` 字段。
+调用方负责调度、分组、循环和会话取消；`timing.actualEnd()` 可用于确定完成时刻。循环通过调用方重置已过时间实现。这 14 个图标预设不会自动加到 YAML 菜单；YAML canvas 菜单的整页动画使用下文的 `Transition`。
 
 自定义 `Skin` 必须是单个 36×36 bitmap 字形，`width=36`、`columns=1`、无切片，`advances` 使用实际字宽。它的字体需定义两个控制间距，示例只引用已经存在的图片：
 
@@ -79,3 +81,53 @@ py -3 -B tools/build_animation_icons.py --client-jar <匹配版本的原版客�
 ```
 
 修改后重新构建插件与资源包，再让客户端加载新包。生成器只读取 PNG 字节计算度量，不向工程导出图片。
+
+## 画布淡入位移（canvas 菜单）
+
+`/dmenu open demo-transition` 打开两页演示。元素按分组依次入场：每组淡入，并从左侧滑到原位。点击“下一页”或 ×，本页先按反序离场，播完再换页或关闭。
+
+在 canvas 菜单根部或某个子页写 `Transition`，元素写 `Group`：
+
+```yaml
+Transition:
+  Type: fade_slide   # fade_slide（写了这一段时的默认值）/ none
+  Stagger: 1         # 组间隔，tick，0–20
+  Enter: 4           # 每组入场时长，tick，1–40
+  Exit: 3            # 每组离场时长，tick，1–40
+  Distance: 6        # 位移，GUI 像素，0–32
+Pages:
+  main:
+    Elements:
+      title:
+        Group: 0     # 0–15，省略为 0
+```
+
+- 写在根部时所有子页共用；子页自己的 `Transition` 整段覆盖根部设置。省略的时长字段继承 `animations.yml` 的 `transition`。
+- 第 n 组在第 `n × Stagger` tick 开始入场，用 `Enter` tick 从 `-Distance` 像素滑到原位并淡入。离场从最大组开始，用 `Exit` tick 继续向右滑 `Distance` 像素并淡出。背景属于第 0 组。入场总长 = 最大组号 × Stagger + Enter，离场总长 = 最大组号 × Stagger + Exit。
+- 原版文字颜色没有透明度，所以文字在本组到位后才显示，本组开始离场时隐藏。
+- 入场的触发：从其他页面或菜单进入。同页 `refresh` 和动作结束后的重绘直接显示最终画面。
+- 离场的触发：`close`、换到其他页面的 `page` / `template`、`open` / `menu` 打开其他菜单。离场期间点击无效，播完才执行动作。ESC 由客户端直接关闭，不播放离场。
+- 点击区域始终在最终位置：入场期间按钮虽未显示完，也可以点击；入场中点击会结束入场并执行动作。
+- 外来 Dialog、打开物品界面、死亡、离线和停用会取消播放。成功重载直接显示最终画面；正在离场的页面直接执行待办动作。
+- 写了 `Group` 却没有 `Transition`、未知字段或取值越界，会让整次重载取消，保留旧配置。
+
+全局默认值和总开关在 `animations.yml`：
+
+```yaml
+transition:
+  enabled: true   # false 时所有 canvas 菜单都不播放转场
+  stagger: 1
+  enter: 4
+  exit: 3
+  distance: 6
+```
+
+### 资源与限制
+
+移动中的图形通过 `dialogmenu_settings:transition` 字体的两个空格字符平移到坐标带 193，顶点颜色编码位移和透明度（R = 位移 + 128，G = 透明度，B = 216）。`dm_animation_vertex()` / `dm_animation_fragment()` 把它移回原位并按透明度混合，因此任意尺寸的 bitmap 图形都能参与，不需要各皮肤字体自带控制字符。每个移动中的图形在最终位置补透明的 `native_bounds` 边界字形，保证客户端不裁掉这一行，并保留点击。14 个图标预设（坐标带 192）不受影响。合包要求与图标动画相同。
+
+播放时每 tick 重新发送一次 Dialog，网络延迟和 TPS 会影响流畅度。播放结束后不再发包。
+
+### 在代码中复用
+
+`DialogCanvas.group(n)` 设置之后添加元素的组号，`transition(CanvasTransition, Direction, tick)` 让下一次 `build()` 输出该帧，传 `null` 输出最终画面（与未分组的画布逐字节相同）。`lastGroup()` 返回最大组号。`CanvasTransition.state(group, direction, tick, lastGroup)` 给出某组的位移、透明度和是否到位，`duration(direction, lastGroup)` 给出总长。调度和取消由调用方负责。

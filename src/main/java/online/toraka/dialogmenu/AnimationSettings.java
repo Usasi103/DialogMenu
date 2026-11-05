@@ -4,10 +4,18 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Immutable, transactionally installed timing defaults and per-preset overrides. */
-record AnimationSettings(Map<AnimationPreset, AnimationTiming> presets, double stagger) {
+/**
+ * Immutable, transactionally installed timing defaults and per-preset overrides, plus the canvas
+ * fade-and-slide defaults. {@code transitionEnabled = false} turns every canvas transition off.
+ */
+record AnimationSettings(
+        Map<AnimationPreset, AnimationTiming> presets,
+        double stagger,
+        boolean transitionEnabled,
+        CanvasTransition transition) {
     AnimationSettings {
         presets = Map.copyOf(presets);
+        java.util.Objects.requireNonNull(transition);
     }
 
     static AnimationSettings defaults() {
@@ -25,8 +33,8 @@ record AnimationSettings(Map<AnimationPreset, AnimationTiming> presets, double s
     static AnimationSettings parse(String source) {
         Object raw = MenuConfigParser.yamlValue(source, "animations.yml");
         if (!(raw instanceof Map<?, ?> root))
-            throw new IllegalArgumentException("animations.yml: ??????");
-        keys(root, "animations.yml", Set.of("defaults", "presets", "demo-stagger"));
+            throw new IllegalArgumentException("animations.yml: 需要键值映射");
+        keys(root, "animations.yml", Set.of("defaults", "presets", "demo-stagger", "transition"));
         AnimationTiming fallback = new AnimationTiming(0, 1, 1);
         AnimationTiming base =
                 timing(
@@ -47,7 +55,36 @@ record AnimationSettings(Map<AnimationPreset, AnimationTiming> presets, double s
                 throw new IllegalArgumentException(path + ": 含 demo-stagger 的演示总长不能超过 3600 秒");
             result.put(preset, value);
         }
-        return new AnimationSettings(result, stagger);
+        String path = "animations.yml.transition";
+        Map<?, ?> canvas = section(root, "transition", "animations.yml");
+        keys(canvas, path, Set.of("enabled", "stagger", "enter", "exit", "distance"));
+        boolean enabled = flag(canvas, "enabled", true, path);
+        CanvasTransition transition;
+        try {
+            transition =
+                    new CanvasTransition(
+                            whole(canvas, "stagger", 1, path),
+                            whole(canvas, "enter", 4, path),
+                            whole(canvas, "exit", 3, path),
+                            whole(canvas, "distance", 6, path));
+        } catch (IllegalArgumentException error) {
+            throw new IllegalArgumentException(path + ": " + error.getMessage(), error);
+        }
+        return new AnimationSettings(result, stagger, enabled, transition);
+    }
+
+    private static int whole(Map<?, ?> section, String key, int fallback, String path) {
+        if (section == null || !section.containsKey(key)) return fallback;
+        if (!(section.get(key) instanceof Integer value))
+            throw new IllegalArgumentException(path + "." + key + ": 需要整数");
+        return value;
+    }
+
+    private static boolean flag(Map<?, ?> section, String key, boolean fallback, String path) {
+        if (section == null || !section.containsKey(key)) return fallback;
+        if (!(section.get(key) instanceof Boolean value))
+            throw new IllegalArgumentException(path + "." + key + ": 需要 true/false");
+        return value;
     }
 
     private static AnimationTiming timing(Map<?, ?> section, AnimationTiming base, String path) {

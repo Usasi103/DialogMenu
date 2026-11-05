@@ -56,6 +56,7 @@ public final class TemplateParser {
                         "Canvas",
                         "Variables",
                         "Placeholders",
+                        "Transition",
                         "Elements"),
                 path);
         Kt.require(Objects.equals(root.get("Version"), 1), () -> path + ".Version: 必须为 1");
@@ -162,6 +163,7 @@ public final class TemplateParser {
                 section.getKeys(false).size() >= 1 && section.getKeys(false).size() <= 128,
                 () -> path + ".Elements: 需要 1–128 个元素");
         List<TemplateElement> elements = new ArrayList<>();
+        Map<String, Integer> groups = new LinkedHashMap<>();
         for (String name : section.getKeys(false)) {
             Kt.require(
                     idPattern.matcher(name).matches(),
@@ -193,8 +195,13 @@ public final class TemplateParser {
                             "Cases",
                             "TextSize",
                             "FontSize",
-                            "Bold"),
+                            "Bold",
+                            "Group"),
                     location);
+            if (conf.contains("Group")) {
+                groups.put(
+                        name, integer(conf, "Group", 0, 0, CanvasTransition.MAX_GROUP, location));
+            }
             String type = Objects.requireNonNull(conf.getString("Type", "text"));
             Kt.require(
                     Kt.setOf("text", "button", "sprite").contains(type),
@@ -486,7 +493,50 @@ public final class TemplateParser {
             }
         }
         return new DialogTemplate(
-                id, title, width, rows, hide, background, variables, elements, placeholders);
+                id,
+                title,
+                width,
+                rows,
+                hide,
+                background,
+                variables,
+                elements,
+                placeholders,
+                transition(root, groups, path));
+    }
+
+    /**
+     * The page's {@code Transition} block. A block without {@code Type} means {@code fade_slide};
+     * unset timing fields inherit {@code animations.yml}. {@code Group} needs a block on the page
+     * (or the menu root), so a typo cannot silently leave elements static.
+     */
+    private static CanvasTransition.Config transition(
+            ConfigurationSection root, Map<String, Integer> groups, String path) {
+        if (!root.contains("Transition")) {
+            Kt.require(groups.isEmpty(), () -> path + ": 元素 Group 需要页面或菜单设置 Transition");
+            return null;
+        }
+        String at = path + ".Transition";
+        Kt.require(root.isConfigurationSection("Transition"), () -> at + ": 需要配置段");
+        ConfigurationSection conf =
+                Objects.requireNonNull(root.getConfigurationSection("Transition"));
+        keys(conf, Kt.setOf("Type", "Stagger", "Enter", "Exit", "Distance"), at);
+        String type = Objects.requireNonNull(conf.getString("Type", "fade_slide"));
+        Kt.require(
+                Kt.setOf("none", "fade_slide").contains(type),
+                () -> at + ".Type: none 或 fade_slide");
+        if (type.equals("none")) return null;
+        return new CanvasTransition.Config(
+                optional(conf, "Stagger", 0, CanvasTransition.MAX_STAGGER, at),
+                optional(conf, "Enter", 1, CanvasTransition.MAX_DURATION, at),
+                optional(conf, "Exit", 1, CanvasTransition.MAX_DURATION, at),
+                optional(conf, "Distance", 0, CanvasTransition.MAX_DISTANCE, at),
+                groups);
+    }
+
+    private static Integer optional(
+            ConfigurationSection conf, String key, int min, int max, String path) {
+        return conf.contains(key) ? integer(conf, key, min, min, max, path) : null;
     }
 
     /** The {@code condition} local function of {@code parse}; it reads the declared names. */

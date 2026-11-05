@@ -15,7 +15,9 @@ DialogMenu 在一个插件中提供 Minecraft Dialog 菜单和资源包全屏演
 0.2.5 的菜单 CJK 复用原版客户端 Unihex，统一资源包保留字号和按钮基线，省去中文字图集。与 BetterHud 合包时保留公开字体着色器入口，见[字体与合包指南](docs/guides/NATIVE-FONT.md)。
 
 
-动画预设入口支持 14 个原生 Dialog 图标效果：淡入淡出、飞入飞出、缩放、弹跳、脉冲、抖动、摇摆、旋转及上浮淡入淡出。通过界面切换或 `/dmenu open demo-animation <预设ID>` 指定，默认 30 tick 后停止刷新，可在 `animations.yml` 自定义每种预设的启动时间、基准结束时间、速率与演示错峰间隔。PNG 仍引用已有资源，字体及共用 shader 提供变换。预设可通过 Java API 复用，当前没有通用 YAML 动画字段；详见[动画指南](docs/guides/ANIMATION.md)。
+动画预设入口支持 14 个原生 Dialog 图标效果：淡入淡出、飞入飞出、缩放、弹跳、脉冲、抖动、摇摆、旋转及上浮淡入淡出。通过界面切换或 `/dmenu open demo-animation <预设ID>` 指定，默认 30 tick 后停止刷新，可在 `animations.yml` 自定义每种预设的启动时间、基准结束时间、速率与演示错峰间隔。PNG 仍引用已有资源，字体及共用 shader 提供变换。预设可通过 Java API 复用；详见[动画指南](docs/guides/ANIMATION.md)。
+
+canvas 菜单可写 `Transition` 开启画布淡入位移：元素按 `Group` 依次淡入并从左侧滑入，× 按钮、换页和打开其他菜单时先按反序离场再执行，ESC 直接关闭。适用于任意尺寸的 bitmap 贴图；文字在本组到位后显示。`/dmenu open demo-transition` 查看演示，全局时长和开关在 `animations.yml` 的 `transition` 段。
 
 ## 效果展示
 
@@ -56,6 +58,7 @@ Dialog 菜单使用配置中的原始画布尺寸。显示不全时，可在 Min
 | 全屏演示 | `/dmenu open demo-fullscreen` | 本地黄色光标、四角按钮、点击与返回 Dialog；先配置 fullscreen.yml |
 | 任务演示 | `/dmenu open demo-quests` | 任务分类、分页、详情与模拟领取 |
 | 环绕／路线镜头 | `/dmenu open demo-camera` / `/dmenu open demo-camera-path` | 带贴图的建筑外观示例、材质选择、翻页与自动镜头 |
+| 转场演示 | `/dmenu open demo-transition` | 画布元素分组淡入位移入场，换页和 × 关闭前播放离场 |
 
 这些示例都能复制、改名和修改。首领确认不会自动召唤首领；任务演示不读取真实任务进度，也不发放物品或货币奖励。实际玩法可以通过按钮动作接入自己的插件。
 

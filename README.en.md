@@ -15,7 +15,9 @@ Begin every menu file with `MenuType: dialog` or `MenuType: fullscreen`. Dialog 
 Version 0.2.5 reuses the vanilla client's Unihex CJK glyphs while preserving menu sizes and button baselines. The unified pack no longer ships CJK atlases. Keep the public font shader hook when merging with BetterHud; see the [font and pack guide (Chinese)](docs/guides/NATIVE-FONT.md).
 
 
-The native Dialog gallery offers 14 icon presets: fade, fly, zoom and bounce entrances/exits, pulse, shake, swing, spin, and floating fades. Switch presets in the dialog or use `/dmenu open demo-animation <preset-id>`. The staggered gallery defaults to 30 server ticks. Configure per-preset start/end times and speed in `animations.yml`; start stays fixed and duration scales by speed. Unchanged phases do not resend frames. Existing textures are referenced without PNG copies; shared font/shader definitions animate flat icons. Presets are reusable through the Java API; arbitrary YAML menu animation fields are not provided. See the [animation guide (Chinese)](docs/guides/ANIMATION.md).
+The native Dialog gallery offers 14 icon presets: fade, fly, zoom and bounce entrances/exits, pulse, shake, swing, spin, and floating fades. Switch presets in the dialog or use `/dmenu open demo-animation <preset-id>`. The staggered gallery defaults to 30 server ticks. Configure per-preset start/end times and speed in `animations.yml`; start stays fixed and duration scales by speed. Unchanged phases do not resend frames. Existing textures are referenced without PNG copies; shared font/shader definitions animate flat icons. Presets are reusable through the Java API. See the [animation guide (Chinese)](docs/guides/ANIMATION.md).
+
+Canvas menus can add a `Transition` block for fade-and-slide: elements enter by `Group`, fading in and sliding from the left; the × button, page changes and opening another menu first play the exit in reverse order, while ESC closes at once. It works for bitmap sprites of any size; text appears once its group has settled. Try `/dmenu open demo-transition`; global timing and the on/off switch live in the `transition` section of `animations.yml`.
 
 ## Screenshots
 
@@ -56,6 +58,7 @@ Dialog menus use their configured canvas dimensions. If a menu does not fit, low
 | Fullscreen demo | `/dmenu open demo-fullscreen` | Local cursor, corner buttons, clicks, and return to Dialog; configure fullscreen.yml first |
 | Quest demo | `/dmenu open demo-quests` | Categories, pagination, details, and simulated reward claims |
 | Orbit / route camera | `/dmenu open demo-camera` / `/dmenu open demo-camera-path` | Textured building appearance example with material selection, tabs and automatic camera |
+| Transition | `/dmenu open demo-transition` | Canvas elements fade and slide in by group; page changes and × play the exit first |
 
 You can copy, rename, and edit every example. Boss confirmation does not spawn a boss automatically. The quest demo does not track live quest progress or award items or currency. Connect your own gameplay plugins through button actions.
 

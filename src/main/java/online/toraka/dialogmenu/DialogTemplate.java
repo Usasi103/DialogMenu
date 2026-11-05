@@ -5,6 +5,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A parsed canvas page. {@code transition} is the page's fade-and-slide block with element
+ * groups, or null when the page has no transition.
+ */
 public record DialogTemplate(
         String id,
         String title,
@@ -14,7 +18,32 @@ public record DialogTemplate(
         DialogCanvas.Skin background,
         Map<String, List<String>> variables,
         List<TemplateElement> elements,
-        Map<String, String> placeholders) {
+        Map<String, String> placeholders,
+        CanvasTransition.Config transition) {
+
+    /** No transition. */
+    public DialogTemplate(
+            String id,
+            String title,
+            int width,
+            int rows,
+            boolean hideFocus,
+            DialogCanvas.Skin background,
+            Map<String, List<String>> variables,
+            List<TemplateElement> elements,
+            Map<String, String> placeholders) {
+        this(
+                id,
+                title,
+                width,
+                rows,
+                hideFocus,
+                background,
+                variables,
+                elements,
+                placeholders,
+                null);
+    }
 
     /** Kotlin default: no PlaceholderAPI values. */
     public DialogTemplate(
@@ -36,6 +65,11 @@ public record DialogTemplate(
                 variables,
                 elements,
                 Collections.emptyMap());
+    }
+
+    /** The transition group of an element; elements without {@code Group} belong to group 0. */
+    public int group(String element) {
+        return transition == null ? 0 : transition.groups().getOrDefault(element, 0);
     }
 
     /** Each variable keeps a still-valid previous value, else its first (default) option. */

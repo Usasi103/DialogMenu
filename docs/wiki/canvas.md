@@ -15,9 +15,10 @@
 | Canvas | 公共画布设置 |
 | Variables | 公共枚举变量 |
 | Placeholders | 公共 PAPI 值声明，见 [变量、条件与占位符](variables.md) |
+| Transition | 公共淡入位移转场；元素用 Group 分组，见 [动画指南](../guides/ANIMATION.md) |
 | Pages | 1–64 个页面 |
 
-每个 Pages 子页只支持 Title、Skin、Canvas、Variables、Placeholders、Elements。每页必须有 Elements；Title、Skin、Canvas、Variables、Placeholders 可继承根配置。
+每个 Pages 子页只支持 Title、Skin、Canvas、Variables、Placeholders、Transition、Elements。每页必须有 Elements；Title、Skin、Canvas、Variables、Placeholders、Transition 可继承根配置。
 
 **继承以整个字段 / 配置段为单位替换，不做深度合并。** 子页写了 Variables 或 Placeholders，就替换根部对应的全部声明；子页写了 Canvas，就替换根部整个 Canvas 配置段，未写的子字段重新取解析器默认值。
 

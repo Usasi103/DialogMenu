@@ -131,7 +131,8 @@ Pages:
         Actions: [close]
 ```
 
-Skin、Canvas、Variables 可以写在菜单根部作为公共默认值，也可在某个 Pages 子页里覆盖对应的整个配置段。
+Skin、Canvas、Variables、Transition 可以写在菜单根部作为公共默认值，也可在某个 Pages 子页里覆盖对应的整个配置段。
+`Transition` 开启画布淡入位移：元素写 `Group: 0–15` 依次入场，`close`、换页和 `open` 先按反序离场再执行，ESC 直接关闭。字段与示例见[动画指南](ANIMATION.md#画布淡入位移canvas-菜单)和 `/dmenu open demo-transition`。
 `page: confirm` 跳到本文件的 confirm 页；`open: demo-boss` 跳到另一个菜单的默认页（旧写法 `menu: demo-boss` 仍可用）。
 不同菜单允许使用相同子页名，互不冲突。
 同次跳转保留合法同名变量，重新用命令打开从默认值开始。

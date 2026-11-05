@@ -45,13 +45,16 @@ final class DialogMenuListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInventoryOpen(org.bukkit.event.inventory.InventoryOpenEvent event) {
-        if (event.getPlayer() instanceof org.bukkit.entity.Player player)
+        if (event.getPlayer() instanceof org.bukkit.entity.Player player) {
             AnimationDialog.forget(player.getUniqueId());
+            TemplateDialog.halt(player.getUniqueId());
+        }
     }
 
     @EventHandler
     public void onDeath(org.bukkit.event.entity.PlayerDeathEvent event) {
         AnimationDialog.forget(event.getEntity().getUniqueId());
+        TemplateDialog.halt(event.getEntity().getUniqueId());
     }
 
     @EventHandler

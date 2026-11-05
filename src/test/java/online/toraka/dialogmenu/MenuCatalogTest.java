@@ -81,6 +81,7 @@ class MenuCatalogTest {
                         "demo-quests",
                         "demo-camera",
                         "demo-camera-path",
+                        "demo-transition",
                         "demo-fullscreen"),
                 catalog.menus().keySet());
         assertEquals(Set.of("intro", "confirm"), catalog.menus().get("demo-boss").pages());
