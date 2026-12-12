@@ -1,5 +1,6 @@
 package online.toraka.dialogmenu;
 
+/** Supported display languages for built-in menu labels and diagnostics. */
 public enum MenuLanguage {
     CHINESE("zh_cn", "简体中文"),
     ENGLISH("en_us", "English");

@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.event.ClickEvent;
 
+/** Renders compiled dialog templates into Adventure components. */
 public final class TemplateRenderer {
 
     private static final Pattern VARIABLE = Pattern.compile("\\{([a-zA-Z0-9_-]+)}");

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/** Loads and caches the configured dialog menu catalog definitions. */
 public final class CatalogRepository {
 
     private static final List<String> defaults =

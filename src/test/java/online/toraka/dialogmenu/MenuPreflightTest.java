@@ -317,6 +317,8 @@ class MenuPreflightTest {
             bukkit.when(org.bukkit.Bukkit::getPluginManager).thenReturn(manager);
             lang.when(Lang::load).thenThrow(new AssertionError("ordinary Lang.load is forbidden"));
             lang.when(() -> Lang.nodes("zh_CN")).thenCallRealMethod();
+            lang.when(() -> Lang.installValidated(any(), org.mockito.ArgumentMatchers.anyBoolean()))
+                    .thenCallRealMethod();
             lang.clearInvocations();
             backup.when(() -> FileBackup.beside(any(), any(byte[].class)))
                     .thenThrow(new IOException("language backup denied"));

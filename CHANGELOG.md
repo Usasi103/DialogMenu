@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.13] · 2026-12-12
+
+- 共享库升级至 Keystone `0.4.0`（`libs/keystone-0.4.0.jar`），经 `keystoneRuntime` 剔除根 `LICENSE` 并在 Shadow 阶段重定位与最小化；清理旧版 `libs/keystone-0.3.5.jar`（JAR 从 1,994,639 B 缩至 1,375,442 B，减少 31.0%）。
+- 移除两处 `TODO(keystone)` 内部反射规避：`StartupLanguages` 改调 Keystone `0.4.0` 公开的 `Lang.installValidated(...)`，`StartupUpdates` 改调公开的 `UpdateChecker.start(plugin, repo, UpdateSettings)`，不再反射读写 Keystone 私有字段与构造器。
+- 拆分超长源码：`SimpleMenuParser`（839 → 774 行）拆出 `SimpleMenuParserHelpers`；`DialogCanvas`（809 → 763 行）拆出 `DialogCanvasMetrics`，全部主源码收敛至 800 行以内。
+- 收窄全部 7 处 `catch (Throwable)`，补齐 34 处顶层 Javadoc 与 `BUILDING.md`、`DESIGN.md`、`TODO.md` 标准文档；232/232 项单元测试全部通过（公开版独立发布，不覆盖私有测试服版本）。
+
 ## [0.2.12] · 2026-11-05
 
 - 画布转场改用坐标带 300（偏移 4915200）：0.2.11 的坐标带 193 落在 TorakaHud 画布节点的坐标带 64–255 内（节点 129 即生成 `band == 193` 分支），两个模块会解读同一坐标带；对 TorakaHud 合成包运行 GPU 探针时未带标记的坐标带 193 顶点被改动，探针失败。坐标带 300 不与 TorakaHud、Quest（8）、中文字号（200–276）和私有商店悬停（410–413）重叠，该处浮点精度 0.5 像素。`dialogmenu_settings:transition` 字体、`dm_animation_vertex()` 分支、GPU 探针和动画指南同步更新；YAML 字段与 Java API 不变。

@@ -2,9 +2,7 @@ package online.toraka.dialogmenu;
 
 import dev.keystone.lang.Lang;
 import dev.keystone.lang.LangNode;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,11 +44,7 @@ final class StartupLanguages {
         return value instanceof String || value instanceof Number || value instanceof Boolean;
     }
 
-    /**
-     * TODO(keystone): expose installing a prevalidated Lang candidate for startup with guarded
-     * files. Normal Lang.load unblocks files and recovers journals; it cannot read those files.
-     * This adapter only swaps Keystone's language snapshot, never filesystem or guard state.
-     */
+    /** Installs a prevalidated language candidate snapshot via Keystone without touching disk. */
     static void install(Map<String, String> sources) {
         Map<String, Map<String, LangNode>> languages = new LinkedHashMap<>();
         for (String code : Kt.listOf("zh_CN", "en_US")) {
@@ -72,17 +66,6 @@ final class StartupLanguages {
                     .computeIfAbsent(existing, ignored -> new LinkedHashMap<>())
                     .putAll(nodes(source.getValue(), "lang/" + code + ".yml"));
         }
-        Map<String, Map<String, LangNode>> frozen = new LinkedHashMap<>();
-        languages.forEach((code, nodes) -> frozen.put(code, Collections.unmodifiableMap(nodes)));
-        try {
-            Field files = Lang.class.getDeclaredField("files");
-            Field ceAbsent = Lang.class.getDeclaredField("ceAbsent");
-            files.setAccessible(true);
-            ceAbsent.setAccessible(true);
-            files.set(null, Collections.unmodifiableMap(frozen));
-            ceAbsent.setBoolean(null, !Bukkit.getPluginManager().isPluginEnabled("CraftEngine"));
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("无法安装已预检的启动语言候选", error);
-        }
+        Lang.installValidated(languages, Bukkit.getPluginManager().isPluginEnabled("CraftEngine"));
     }
 }

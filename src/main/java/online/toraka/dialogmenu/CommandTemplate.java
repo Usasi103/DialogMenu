@@ -2,6 +2,7 @@ package online.toraka.dialogmenu;
 
 import java.util.regex.Pattern;
 
+/** Parsed command action template executed when a menu control is triggered. */
 public final class CommandTemplate {
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{player}|\\{uuid}");

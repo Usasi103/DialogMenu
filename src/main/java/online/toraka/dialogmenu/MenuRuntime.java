@@ -11,6 +11,7 @@ import java.util.Map;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+/** Holds active compiled menu definitions and coordinates hot reloads. */
 public final class MenuRuntime {
 
     private static MenuDefinition fallback;

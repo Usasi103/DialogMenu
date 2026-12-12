@@ -78,7 +78,7 @@ public final class MenuItemSources {
             // Kotlin runCatching { ... }.getOrNull(): any throwable means no fallback item.
             try {
                 fallback = build(reference, player, display.amount());
-            } catch (Throwable error) {
+            } catch (LinkageError | RuntimeException error) {
                 fallback = null;
             }
         }

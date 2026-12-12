@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+import online.toraka.dialogmenu.SimpleMenuParserHelpers.Position;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -26,9 +27,6 @@ public final class SimpleMenuParser {
             this(state, action, Collections.emptyMap());
         }
     }
-
-    /** A {@code [X 像素, Y 行号]} position from the simple format. */
-    private record Position(int x, int row) {}
 
     private static final Map<String, Binding> bindings = createBindings();
 
@@ -748,92 +746,30 @@ public final class SimpleMenuParser {
         }
     }
 
-    private static Position position(ConfigurationSection section, String key, String path) {
-        if (!section.contains(key)) {
-            return null;
-        }
-        List<?> values = section.getList(key);
-        boolean valid = values != null && values.size() == 2;
-        if (valid) {
-            for (Object value : values) {
-                if (!(value instanceof Integer number && number >= 0)) {
-                    valid = false;
-                    break;
-                }
-            }
-        }
-        Kt.require(valid, () -> path + "." + key + ": 使用 [X 像素, Y 行号]，每行 9 像素");
-        return new Position((Integer) values.get(0), (Integer) values.get(1));
+    private static SimpleMenuParserHelpers.Position position(
+            ConfigurationSection section, String key, String path) {
+        return SimpleMenuParserHelpers.position(section, key, path);
     }
 
     private static void appearance(
             ConfigurationSection source, Map<String, Object> target, String path) {
-        Position position = position(source, "Position", path);
-        if (position != null) {
-            target.put("x", position.x());
-            target.put("row", position.row());
-        }
-        Map<String, String> renamed =
-                Kt.mapOf(
-                        "FontSize",
-                        "font-size",
-                        "Bold",
-                        "bold",
-                        "Width",
-                        "width",
-                        "Color",
-                        "color");
-        for (Map.Entry<String, String> entry : renamed.entrySet()) {
-            String from = entry.getKey();
-            String to = entry.getValue();
-            if (source.contains(from)) {
-                target.put(to, Kt.requireNotNull(source.get(from)));
-            }
-        }
+        SimpleMenuParserHelpers.appearance(source, target, path);
     }
 
     private static void keys(ConfigurationSection section, Set<String> allowed, String path) {
-        Kt.require(
-                Kt.minus(section.getKeys(false), allowed).isEmpty(),
-                () -> path + ": 未知字段 " + Kt.minus(section.getKeys(false), allowed));
+        SimpleMenuParserHelpers.keys(section, allowed, path);
     }
 
     private static List<String> strings(Object value, String path) {
-        boolean valid = value instanceof List<?>;
-        if (valid) {
-            for (Object item : (List<?>) value) {
-                if (!(item instanceof String text && Kt.isNotBlank(text) && Kt.noControl(text))) {
-                    valid = false;
-                    break;
-                }
-            }
-        }
-        Kt.require(valid, () -> path + ": 需要字符串列表");
-        List<?> values = (List<?>) value;
-        List<String> result = new ArrayList<>(values.size());
-        for (Object item : values) {
-            result.add((String) item);
-        }
-        return result;
+        return SimpleMenuParserHelpers.strings(value, path);
     }
 
     private static ConfigurationSection section(
             ConfigurationSection parent, String key, String path) {
-        ConfigurationSection section = parent.getConfigurationSection(key);
-        if (section == null) {
-            throw Kt.error(path + "." + key + ": 缺少配置段");
-        }
-        return section;
+        return SimpleMenuParserHelpers.section(parent, key, path);
     }
 
     private static String optionalString(ConfigurationSection section, String key, String path) {
-        if (!section.contains(key)) {
-            return "";
-        }
-        Object value = section.get(key);
-        Kt.require(
-                value instanceof String text && Kt.isNotBlank(text) && Kt.noControl(text),
-                () -> path + "." + key + ": 需要非空字符串");
-        return (String) value;
+        return SimpleMenuParserHelpers.optionalString(section, key, path);
     }
 }

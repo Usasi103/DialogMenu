@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/** Loads and caches custom dialog template definitions from disk and jar defaults. */
 public final class TemplateRepository {
 
     private static final List<String> defaults =

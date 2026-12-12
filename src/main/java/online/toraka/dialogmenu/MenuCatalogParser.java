@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+/** Parses catalog index YAML into validated menu references and page mappings. */
 public final class MenuCatalogParser {
 
     private static final Pattern identifier = Pattern.compile("[a-z][a-z0-9_-]{0,47}");

@@ -3,6 +3,7 @@ package online.toraka.dialogmenu;
 import java.util.Collections;
 import java.util.List;
 
+/** Single page within a dialog menu containing widgets, items, and navigation. */
 public record MenuPage(
         String id,
         String label,

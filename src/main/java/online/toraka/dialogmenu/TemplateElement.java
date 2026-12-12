@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** Individual drawable or interactive element within a dialog template. */
 public record TemplateElement(
         String id,
         String type,

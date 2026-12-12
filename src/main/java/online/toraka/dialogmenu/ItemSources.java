@@ -10,6 +10,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+/** Central registry and lifecycle coordinator for external menu item sources. */
 public final class ItemSources {
     /** Like Kotlin's object property: built when ItemSources is first used. */
     private static final MenuItemSources registry = createRegistry();
@@ -94,14 +95,14 @@ public final class ItemSources {
         // Kotlin runCatching { ... }.onSuccess { ... }.onFailure { ... }: only the validation
         // itself is guarded; logging runs outside the catch.
         List<String> warnings = null;
-        Throwable failure = null;
+        RuntimeException failure = null;
         try {
             List<String> found = new ArrayList<>();
             for (MenuDefinition definition : MenuRuntime.definitions()) {
                 found.addAll(validate(definition));
             }
             warnings = found;
-        } catch (Throwable error) {
+        } catch (RuntimeException error) {
             failure = error;
         }
         if (failure == null) {

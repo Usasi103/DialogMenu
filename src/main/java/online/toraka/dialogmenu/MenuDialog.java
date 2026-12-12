@@ -34,6 +34,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
+/** Builds and opens interactive Paper dialog menus for players. */
 public final class MenuDialog {
 
     private static final Pattern EXPANDABLE =
@@ -715,7 +716,7 @@ public final class MenuDialog {
                 return null;
             }
             return (Boolean) prefs.getClass().getMethod(getter).invoke(prefs);
-        } catch (Throwable error) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
             return null;
         }
     }

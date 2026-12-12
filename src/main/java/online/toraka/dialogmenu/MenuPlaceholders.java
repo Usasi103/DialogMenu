@@ -25,7 +25,7 @@ public final class MenuPlaceholders {
         String value;
         try {
             value = PapiAdapter.resolve(player, token);
-        } catch (Throwable error) {
+        } catch (LinkageError | RuntimeException error) {
             value = null;
         }
         if (value == null) {

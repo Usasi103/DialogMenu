@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Properties;
 import net.kyori.adventure.key.Key;
 
+/** Built-in sprite skin descriptors used by dialog templates. */
 public final class TemplateSkins {
 
     private static final Properties questMetrics = load("/quest-skins.properties");

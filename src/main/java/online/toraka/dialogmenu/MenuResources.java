@@ -21,6 +21,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.plugin.Plugin;
 
+/** Collects and packages menu font glyphs, textures, and shader assets. */
 public final class MenuResources {
 
     private static MenuResourcePack current = MenuResourcePack.legacy();

@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** Manages bundled menu resources, disk YAML loading, and default templates. */
 public final class MenuRepository {
     private final File directory;
     private MenuDefinition current;

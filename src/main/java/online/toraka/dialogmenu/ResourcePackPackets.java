@@ -307,7 +307,7 @@ final class ResourcePackPackets {
         public void channelRead(ChannelHandlerContext context, Object message) throws Exception {
             try {
                 incoming(context.channel(), message);
-            } catch (Throwable error) {
+            } catch (Exception | LinkageError error) {
                 warn("无法读取资源包响应：", error);
             }
             super.channelRead(context, message);
@@ -319,7 +319,7 @@ final class ResourcePackPackets {
             if (outbound) {
                 try {
                     outgoing(context.channel(), message);
-                } catch (Throwable error) {
+                } catch (Exception | LinkageError error) {
                     warn("无法读取资源包发送记录：", error);
                 }
             }

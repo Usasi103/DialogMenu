@@ -2,6 +2,7 @@ package online.toraka.dialogmenu;
 
 import java.util.List;
 
+/** Declarative widget model placed on a dialog menu canvas. */
 public record MenuWidget(
         WidgetKind kind,
         int x,

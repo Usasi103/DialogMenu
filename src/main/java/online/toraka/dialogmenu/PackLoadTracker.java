@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** Tracks per-player resource pack load state for dialog rendering decisions. */
 public final class PackLoadTracker {
     private final ConcurrentHashMap<UUID, Set<UUID>> loaded = new ConcurrentHashMap<>();
 

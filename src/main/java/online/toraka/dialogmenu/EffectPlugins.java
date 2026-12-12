@@ -42,7 +42,7 @@ final class EffectPlugins {
         try {
             Class.forName(module, false, plugin.getClass().getClassLoader());
             return plugin;
-        } catch (Throwable error) {
+        } catch (ClassNotFoundException | LinkageError | RuntimeException error) {
             return null;
         }
     }

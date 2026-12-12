@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/** Immutable parsed definition of a dialog menu and its pages. */
 public record MenuDefinition(
         String title,
         String defaultPage,

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Function;
 import net.kyori.adventure.text.event.ClickEvent;
 
+/** Renders a {@link MenuPage} into a {@link DialogCanvas} component tree. */
 public final class MenuRenderer {
 
     private MenuRenderer() {}

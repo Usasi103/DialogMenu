@@ -33,6 +33,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+/** Opens and refreshes template-driven custom dialog canvases for players. */
 public final class TemplateDialog {
 
     private static final String NAMESPACE = "dialogmenu_dialogue";

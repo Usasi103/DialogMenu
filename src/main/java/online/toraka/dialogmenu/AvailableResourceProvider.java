@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+/** Provider of available resource-pack icons or assets for menu compilation. */
 public record AvailableResourceProvider(
         ResourcePackProvider provider,
         Path directory,

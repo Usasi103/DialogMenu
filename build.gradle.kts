@@ -17,6 +17,14 @@ repositories {
     maven("https://repo.gtemc.net/releases/")
 }
 
+val keystoneRuntime by tasks.registering(Jar::class) {
+    archiveBaseName.set("keystone-runtime")
+    destinationDirectory.set(layout.buildDirectory.dir("tmp/keystone-runtime"))
+    from(zipTree("libs/keystone-0.4.0.jar")) {
+        exclude("LICENSE")
+    }
+}
+
 dependencies {
     // Exact Paper 26.3 API/NMS boundary for fullscreen packets and the existing Dialog renderer.
     add("paperweightDevelopmentBundle", "io.papermc.paper:dev-bundle:26.3.build.142-beta@zip")
@@ -28,7 +36,7 @@ dependencies {
         exclude("keystone-*.jar")
     })
     // Shared helpers (lang/commands/tasks/events/update check), relocated into this plugin below.
-    implementation(files("libs/keystone-0.3.5.jar"))
+    implementation(files(keystoneRuntime))
     // Item-source bridge shipped inside the jar under the same relocated package as before.
     implementation("cn.gtemc:itembridge:1.0.32") { isTransitive = false }
 

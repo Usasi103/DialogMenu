@@ -1,5 +1,6 @@
 package online.toraka.dialogmenu;
 
+/** Visual colour and skin theme applied when rendering dialog menus. */
 public enum MenuTheme {
     DARK("dark", 0xEEEEEE, 0xCCCCCC, 0xFFFFFF),
     LIGHT("light", 0x252525, 0x444444, 0x111111);

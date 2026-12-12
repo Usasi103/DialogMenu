@@ -1,5 +1,14 @@
 # DialogMenu 公开版验证记录
 
+## 0.2.13 · 2026-12-12
+
+- 构建命令：`.\gradlew.bat formatSources build --no-daemon`（JDK 25，目标字节码 Java 21，编译边界 Paper `26.3.build.142-beta`）。
+- 测试结果：38 个测试套件、232/232 项 JUnit 测试全部通过（0 失败、0 错误、0 跳过；`MenuPreflightTest` 同步放行 `Lang.installValidated` 真实调用以校验不触盘安装快照）。
+- 产物：`dist/DialogMenu-0.2.13.jar`（1,375,442 B，较 0.2.12 缩小 31.0%；SHA-256 `0657088d931826eba47f823b35bae1a1cf9486ead33e8c40d36a54bbfb7a6a20`）。
+- 共享库：Keystone `0.4.0`（重定位至 `online.toraka.dialogmenu.libs.keystone`，已最小化打包并剔除根 `LICENSE`），已清除 `StartupLanguages` 与 `StartupUpdates` 两处 Keystone 内部反射及 `TODO(keystone)`。
+- 合规审查：主源码全部 ≤ 800 行，0 处 `catch (Throwable)`，0 处 `TODO`/`FIXME`，0 处缺失顶层 Javadoc，7 项标准文档齐全；公开版严守与私有版及 `test_server` 上 `DialogMenu-0.2.37.jar` 的隔离边界（仅发布至 GitHub，不部署至私有测试服）。
+- 验证边界：本次为纯离线格式/编译/单测、内置全屏/菜单资源包打包与 JAR 静态校验，未重跑 Paper 26.3 协议探针与真实客户端 GPU 验收（着色器、坐标带与菜单协议逻辑未改动）。
+
 ## 0.2.12 · 2026-11-05
 
 - 原因：同步私有版时，对 TorakaHud 合成后的 `text.vsh` 运行 `AnimationShaderProbe` 失败（未带标记的坐标带 193 顶点被改动）。TorakaHud `CanvasPack` 的 ActionBar 节点使用坐标带 64–255（`FIRST_BAND = 64`、`MAX_NODES = 192`），与 0.2.11 的坐标带 193 重叠。转场改用坐标带 300；只读核对公开版、私有版、TorakaHud、Quest 源码及 test_server 已部署资源包，256–409 范围内没有其他使用者。

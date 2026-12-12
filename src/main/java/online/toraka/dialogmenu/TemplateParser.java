@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+/** Parses YAML template definitions into validated {@link TemplateElement} models. */
 public final class TemplateParser {
 
     private static final Pattern idPattern = Pattern.compile("[a-z][a-z0-9_-]{0,47}");
