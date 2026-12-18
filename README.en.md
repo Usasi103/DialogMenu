@@ -34,12 +34,12 @@ In-game screenshots with Chinese menu text. Click an image to view the original.
 
 Captured from the matching vanilla client. The Chinese panel uses Blockbench GUI artwork; no client mod is required. Example material choices last for the menu session; connect building operations through YAML actions.
 
-| Scrollable quest-tree menu (`demo-quest-tree`) | Quest-tree node frames, `?` icon & modular connectors |
-| :---: | :---: |
-| [![DialogMenu 44-row vertically scrollable quest-tree menu with completed, active, next-step icons and hidden mystery '?' locked nodes](docs/images/quest-tree-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-menu.png) | [![DialogMenu four-state 27x27 circular node frames, 16x16 question icon and 9x9 lit/dim modular connector tiles](docs/images/quest-tree-nodes-lines.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-nodes-lines.png) |
-| 44-row native-scroll canvas, native footer button & spoiler-free `?` nodes | Four-state `27×27px` rings, `16×16px` `?` icon & `9×9px` lit/dim connectors |
+| Scrollable quest tree (in-game scroll) | Quest-tree nodes & connectors | Locked mystery `?` nodes |
+| :---: | :---: | :---: |
+| ![Native Dialog 44-row vertically scrollable quest tree with mouse-wheel scroll, tooltips, and footer button](docs/images/quest-tree-scroll.gif) | [![In-game capture of four-state circular node rings, lit/dim modular connectors, and active task tooltip](docs/images/quest-tree-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-menu.png) | [![In-game capture of scrolled bottom showing locked future nodes hidden as '?' without task spoilers](docs/images/quest-tree-mystery.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-mystery.png) |
+| `/dmenu open demo-quest-tree` native mouse-wheel scroll | Completed / active / next-step rings, connectors & tooltips | Further-ahead locked tasks display `?` with no spoilers |
 
-The two quest-tree previews above are rendered directly from the bundled pixel artwork and `demo-quest-tree.yml` coordinates, showing exact `9px` grid alignment, modular lit/dim connectors, and spoiler-free `?` hiding for locked future quests.
+The quest-tree screenshots and GIF above were captured directly from the vanilla Minecraft 26.3 client framebuffer (1280×720, GUI scale 2, bundled `DialogMenu-0.2.14.jar` resource pack); no client mod is required.
 
 ## What you can build
 

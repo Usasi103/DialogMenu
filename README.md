@@ -34,12 +34,12 @@ canvas 菜单可写 `Transition` 开启画布淡入位移：元素按 `Group` �
 
 以上 GIF 录自对应版本的原版客户端。面板使用 Blockbench 正式 GUI 贴图，包含材质图标和选中状态；无需客户端模组。示例选择仅保留在本次菜单中，建筑操作可通过 YAML 动作接入。
 
-| 滚动任务树菜单（`demo-quest-tree`） | 任务树节点圆框、问号与模块化连线 |
-| :---: | :---: |
-| [![DialogMenu 44 行可上下滚动任务树菜单：已完成/进行中/下一步图标与未知任务问号隐藏](docs/images/quest-tree-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-menu.png) | [![DialogMenu 任务树四态 27×27 圆框、16×16 问号图标与 9×9 亮暗模块化连线](docs/images/quest-tree-nodes-lines.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-nodes-lines.png) |
-| 44 行原生滚轮画布、原生底部关闭按钮与再下一步问号隐藏 | 四态 `27×27px` 圆框、`16×16px` 问号图标与 `9×9px` 亮/暗连线 |
+| 滚动任务树实拍（滚轮与悬停） | 任务树节点与连线实拍 | 未知任务 `?` 锁态实拍 |
+| :---: | :---: | :---: |
+| ![原生 Dialog 44 行可上下滚动任务树：滚轮滑动、悬停 Tooltip 与底部关闭按钮](docs/images/quest-tree-scroll.gif) | [![DialogMenu 任务树实拍：四态圆框、亮/暗连线与进行中节点原版悬停提示](docs/images/quest-tree-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-menu.png) | [![DialogMenu 任务树底部实拍：再下一步锁定节点显示问号并隐藏任务内容](docs/images/quest-tree-mystery.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-mystery.png) |
+| `/dmenu open demo-quest-tree` 原生滚轮滑动实拍 | 已完成/进行中/下一步圆框、连线与原版 Tooltip | 再下一步锁定任务统一显示 `?`，不提示目标内容 |
 
-以上两张任务树展示图由内置正式像素素材与 `demo-quest-tree.yml` 实测坐标直接渲染，完整呈现 `9px` 网格像素咬合、四态圆框、亮/暗模块化连线及未知任务 `?` 隐藏规则。
+以上任务树截图与 GIF 均实拍自原版客户端 26.3（1280×720、GUI 2，加载 `DialogMenu-0.2.14.jar` 内置统一资源包），无需客户端模组。
 
 ## 可以制作什么
 
