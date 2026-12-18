@@ -34,6 +34,13 @@ canvas 菜单可写 `Transition` 开启画布淡入位移：元素按 `Group` �
 
 以上 GIF 录自对应版本的原版客户端。面板使用 Blockbench 正式 GUI 贴图，包含材质图标和选中状态；无需客户端模组。示例选择仅保留在本次菜单中，建筑操作可通过 YAML 动作接入。
 
+| 滚动任务树菜单（`demo-quest-tree`） | 任务树节点圆框、问号与模块化连线 |
+| :---: | :---: |
+| [![DialogMenu 44 行可上下滚动任务树菜单：已完成/进行中/下一步图标与未知任务问号隐藏](docs/images/quest-tree-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-menu.png) | [![DialogMenu 任务树四态 27×27 圆框、16×16 问号图标与 9×9 亮暗模块化连线](docs/images/quest-tree-nodes-lines.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-nodes-lines.png) |
+| 44 行原生滚轮画布、原生底部关闭按钮与再下一步问号隐藏 | 四态 `27×27px` 圆框、`16×16px` 问号图标与 `9×9px` 亮/暗连线 |
+
+以上两张任务树展示图由内置正式像素素材与 `demo-quest-tree.yml` 实测坐标直接渲染，完整呈现 `9px` 网格像素咬合、四态圆框、亮/暗模块化连线及未知任务 `?` 隐藏规则。
+
 ## 可以制作什么
 
 | 场景 | 功能 |

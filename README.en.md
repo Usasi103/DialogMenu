@@ -34,6 +34,13 @@ In-game screenshots with Chinese menu text. Click an image to view the original.
 
 Captured from the matching vanilla client. The Chinese panel uses Blockbench GUI artwork; no client mod is required. Example material choices last for the menu session; connect building operations through YAML actions.
 
+| Scrollable quest-tree menu (`demo-quest-tree`) | Quest-tree node frames, `?` icon & modular connectors |
+| :---: | :---: |
+| [![DialogMenu 44-row vertically scrollable quest-tree menu with completed, active, next-step icons and hidden mystery '?' locked nodes](docs/images/quest-tree-menu.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-menu.png) | [![DialogMenu four-state 27x27 circular node frames, 16x16 question icon and 9x9 lit/dim modular connector tiles](docs/images/quest-tree-nodes-lines.png)](https://raw.githubusercontent.com/Usasi103/DialogMenu/main/docs/images/quest-tree-nodes-lines.png) |
+| 44-row native-scroll canvas, native footer button & spoiler-free `?` nodes | Four-state `27×27px` rings, `16×16px` `?` icon & `9×9px` lit/dim connectors |
+
+The two quest-tree previews above are rendered directly from the bundled pixel artwork and `demo-quest-tree.yml` coordinates, showing exact `9px` grid alignment, modular lit/dim connectors, and spoiler-free `?` hiding for locked future quests.
+
 ## What you can build
 
 | Use case | Features |
@@ -57,6 +64,7 @@ Dialog menus use their configured canvas dimensions. If a menu does not fit, low
 | Boss demo | `/dmenu open demo-boss` | Boss introduction, difficulty selection, and entry confirmation |
 | Fullscreen demo | `/dmenu open demo-fullscreen` | Local cursor, corner buttons, clicks, and return to Dialog; configure fullscreen.yml first |
 | Quest demo | `/dmenu open demo-quests` | Categories, pagination, details, and simulated reward claims |
+| Scrollable quest tree | `/dmenu open demo-quest-tree` | 44-row vertically scrollable quest tree with circular node frames, modular connectors, vanilla tooltips, and `?` hiding for locked future tasks |
 | Orbit / route camera | `/dmenu open demo-camera` / `/dmenu open demo-camera-path` | Textured building appearance example with material selection, tabs and automatic camera |
 | Transition | `/dmenu open demo-transition` | Canvas elements fade and slide in by group; page changes and × play the exit first |
 
@@ -66,7 +74,7 @@ Settings demo choices last for the current preview and reset when reopened. Bala
 
 ## Installation
 
-**DialogMenu 0.2.10** targets **Paper and vanilla client 26.3**, uses Java 25 for the build and server, and emits Java 21 bytecode for its main source. Menu skins require the matching resource pack; players can use the vanilla client. The older 1.21.11 / 26.2 checks remain in the [historical compatibility record](docs/development/PAPER-1.21.11.md).
+**DialogMenu 0.2.14** supports **Paper and vanilla client 26.3 and 26.4** in one JAR and unified resource pack (with an `overlay_26_4` shader overlay), builds and runs on Java 25, and emits Java 21 bytecode for its main source. Fullscreen menus now default to reusing the unified resource pack delivered by CraftEngine / ItemsAdder / Nexo / Oraxen (`fullscreen.yml` `use-unified-pack: true`). The older 1.21.11 / 26.2 checks remain in the [historical compatibility record](docs/development/PAPER-1.21.11.md).
 
 The source is plain Java with bundled Keystone helpers and version-matched NMS. No separate fullscreen plugin or TorakaHud is required. Before upgrading, add `MenuType: dialog` as the first key of existing menu files; do not add it to the Version 3 global config.yml. See the [release validation record (Chinese)](RELEASE-VALIDATION.md) for tested boundaries.
 
