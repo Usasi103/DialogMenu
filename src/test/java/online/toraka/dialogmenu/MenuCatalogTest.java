@@ -79,6 +79,7 @@ class MenuCatalogTest {
                         "demo-dialogue",
                         "demo-boss",
                         "demo-quests",
+                        "demo-quest-tree",
                         "demo-camera",
                         "demo-camera-path",
                         "demo-transition",

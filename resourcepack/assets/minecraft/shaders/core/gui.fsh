@@ -56,9 +56,14 @@ bool dialogFocusOutline(vec4 color, float bodyWidth, float bodyHeight) {
 
 void main() {
     vec4 color = vertexColor;
-    // Reserved opt-in settings canvas and dialogue template geometries only.
+    // Reserved opt-in settings canvas and dialogue template geometries only
+    // (20/32/44/48/64/80 rows * 9px + 8px padding).
     if (color.a == 0.0 || dialogFocusOutline(color, 474.0, 269.0)
         || dialogFocusOutline(color, 576.0, 188.0)
-        || dialogFocusOutline(color, 576.0, 296.0)) discard;
+        || dialogFocusOutline(color, 576.0, 296.0)
+        || dialogFocusOutline(color, 576.0, 404.0)
+        || dialogFocusOutline(color, 576.0, 440.0)
+        || dialogFocusOutline(color, 576.0, 584.0)
+        || dialogFocusOutline(color, 576.0, 728.0)) discard;
     fragColor = color * ColorModulator;
 }

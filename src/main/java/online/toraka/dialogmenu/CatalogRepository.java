@@ -19,6 +19,7 @@ public final class CatalogRepository {
                     "demo-dialogue",
                     "demo-boss",
                     "demo-quests",
+                    "demo-quest-tree",
                     "demo-camera",
                     "demo-camera-path",
                     "demo-transition",

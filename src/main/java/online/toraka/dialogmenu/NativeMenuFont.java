@@ -19,6 +19,9 @@ final class NativeMenuFont {
     static final Key BOUNDS = Key.key("dialogmenu_settings:native_bounds");
     private static final int[] RANGES = loadRanges();
     private static final Map<Key, Integer> LAYOUTS = layouts();
+    private static final int LAYOUT_COUNT = 76;
+    private static final MeasuredGlyph[] ENTER_CACHE = buildPositions(false);
+    private static final MeasuredGlyph[] RESTORE_CACHE = buildPositions(true);
 
     private NativeMenuFont() {}
 
@@ -65,6 +68,29 @@ final class NativeMenuFont {
         return Map.copyOf(result);
     }
 
+    private static MeasuredGlyph[] buildPositions(boolean restore) {
+        MeasuredGlyph[] table = new MeasuredGlyph[LAYOUT_COUNT];
+        for (int index = 0; index < LAYOUT_COUNT; index++) {
+            int distance = (200 + index) * 16384 * (restore ? 1 : -1);
+            Component result =
+                    Component.text(String.valueOf((char) (0xF000 + index * 2 + (restore ? 1 : 0))))
+                            .font(POSITION)
+                            .decoration(TextDecoration.BOLD, false)
+                            .decoration(TextDecoration.ITALIC, false);
+            if (restore) {
+                int base = index % 38;
+                int height = ((base / 2 + 6) * 3 + 1) / 2;
+                result =
+                        result.append(DialogCanvas.space(-height - 1))
+                                .append(
+                                        Component.text(String.valueOf((char) (0xF100 + base)))
+                                                .font(BOUNDS));
+            }
+            table[index] = new MeasuredGlyph(result, distance);
+        }
+        return table;
+    }
+
     private static int layout(MeasuredGlyph glyph) {
         Component c = glyph.component();
         if (!(c instanceof TextComponent text)
@@ -82,14 +108,22 @@ final class NativeMenuFont {
 
     /** Null means no transformation: ordinary labels/images keep their exact component shape. */
     static Component render(List<MeasuredGlyph> glyphs) {
-        if (glyphs.stream().noneMatch(g -> layout(g) >= 0)) return null;
-        List<MeasuredGlyph> painted = new ArrayList<>();
+        boolean any = false;
+        for (int i = 0, n = glyphs.size(); i < n; i++) {
+            if (layout(glyphs.get(i)) >= 0) {
+                any = true;
+                break;
+            }
+        }
+        if (!any) return null;
+        List<MeasuredGlyph> painted = new ArrayList<>(glyphs.size() + 4);
         int current = -1;
-        for (MeasuredGlyph glyph : glyphs) {
+        for (int i = 0, n = glyphs.size(); i < n; i++) {
+            MeasuredGlyph glyph = glyphs.get(i);
             int next = layout(glyph);
             if (next != current) {
-                if (current >= 0) painted.add(position(current, true));
-                if (next >= 0) painted.add(position(next, false));
+                if (current >= 0) painted.add(RESTORE_CACHE[current]);
+                if (next >= 0) painted.add(ENTER_CACHE[next]);
                 current = next;
             }
             if (next < 0) {
@@ -114,7 +148,7 @@ final class NativeMenuFont {
                             == TextDecoration.State.TRUE) {
                 // Vanilla decorations use the logical advance and fixed line baseline. Draw them
                 // on screen so they neither inherit Unihex's advance nor the glyph scale shader.
-                painted.add(position(current, true));
+                painted.add(RESTORE_CACHE[current]);
                 current = -1;
                 painted.add(
                         new MeasuredGlyph(DialogCanvas.space(-glyph.advance()), -glyph.advance()));
@@ -129,28 +163,7 @@ final class NativeMenuFont {
                                 glyph.advance()));
             }
         }
-        if (current >= 0) painted.add(position(current, true));
+        if (current >= 0) painted.add(RESTORE_CACHE[current]);
         return new MeasuredText(painted).component();
-    }
-
-    private static MeasuredGlyph position(int index, boolean restore) {
-        int distance = (200 + index) * 16384 * (restore ? 1 : -1);
-        Component result =
-                Component.text(String.valueOf((char) (0xF000 + index * 2 + (restore ? 1 : 0))))
-                        .font(POSITION)
-                        .decoration(TextDecoration.BOLD, false)
-                        .decoration(TextDecoration.ITALIC, false);
-        if (restore) {
-            // CPU GUI sorting cannot see shader movement. Keep the run's bounds on screen,
-            // or later button sprites may cover it. Negative advance first prevents wrapping.
-            int base = index % 38;
-            int height = ((base / 2 + 6) * 3 + 1) / 2;
-            result =
-                    result.append(DialogCanvas.space(-height - 1))
-                            .append(
-                                    Component.text(String.valueOf((char) (0xF100 + base)))
-                                            .font(BOUNDS));
-        }
-        return new MeasuredGlyph(result, distance);
     }
 }

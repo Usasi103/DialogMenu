@@ -12,8 +12,10 @@ DefaultMenu: demo-settings
 # 自动导出/安装不会替其他插件重载或发送资源包，也不会修改其配置。
 ResourcePack:
   Name: "DialogMenu 菜单资源"
-  Provider: Auto # Auto / CraftEngine / URL / External
+  Provider: Auto # Auto / CraftEngine / ItemsAdder / Nexo / Oraxen / URL / External
   AutoInstall: true # false 时只导出 ZIP，不写入其他插件目录
+  OutputPath: "" # 可选：类似 BetterHud 的自定义输出目录（相对 plugins/，留空则按所选插件自动写入）
+  OutputType: folder # folder（展开目录，默认）或 zip（输出单一 ZIP，适合外部合包工具）
   Pack: default # CraftEngine 的发送包 ID；与 resources/dialogmenu 目录名无关
   RequireLoaded: false # 避免因发送方 UUID 未配置而拦截；仍须加载完整资源才能显示菜单
   URL: "" # Provider: URL 时填写 ZIP 直链，玩家可使用 /dmenu pack 接收

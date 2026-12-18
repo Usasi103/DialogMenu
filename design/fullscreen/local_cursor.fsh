@@ -17,11 +17,9 @@ float dm_cross_coverage(vec2 distance, vec2 pixel, float halfWidth, float radius
 }
 
 bool dm_local_fragment() {
-    if (dmLocal == 0) {
-#ifndef IS_GUI
+    if (dmLocal <= 0) {
         // Remove world labels (including see-through NPC names) during this player's menu.
-        if (GameTime < -0.2 && GameTime > -0.55) discard;
-#endif
+        if (dmLocal < 0 && GameTime < -0.2 && GameTime > -0.55) discard;
         return false;
     }
     // Screen-space derivatives recover the world-fixed glyph's view-space axes.

@@ -1,7 +1,7 @@
 name: DialogMenu
 version: '${version}'
 main: online.toraka.dialogmenu.DialogMenu
-# The public build targets Paper 26.3; the legacy api-version value remains valid for
+# The public build supports Paper 26.3 and 26.4; the legacy api-version value remains valid for
 # servers that load the unchanged Bukkit plugin descriptor.
 api-version: '1.13'
 description: Dialog and fullscreen menus in one plugin, with explicit menu types

@@ -1,12 +1,12 @@
 package online.toraka.dialogmenu;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
 import java.util.List;
-import java.util.TreeSet;
+import java.util.Map;
 import java.util.function.Function;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -96,6 +96,7 @@ public final class DialogCanvas {
             int row,
             Skin skin,
             String action,
+            Component tooltip,
             AnimationPreset preset,
             double progress,
             int group) {}
@@ -104,9 +105,17 @@ public final class DialogCanvas {
     public static final Key TRANSITION_FONT = Key.key("dialogmenu_settings:transition");
 
     private static final Key BOUNDS_FONT = Key.key("dialogmenu_settings:native_bounds");
+    private static final Component TRANSITION_ENTER =
+            Component.text("\uE000").font(TRANSITION_FONT);
+    private static final Component TRANSITION_EXIT = Component.text("\uE001").font(TRANSITION_FONT);
+    private static final Component ANIM_BOUNDS_GLYPH = Component.text("\uF124").font(BOUNDS_FONT);
 
     /** Invisible square bounds glyphs of {@code native_bounds}: one, two, three and four rows. */
-    private record Bounds(String glyph, int size, int advance) {}
+    private record Bounds(String glyph, int size, int advance, Component component) {
+        Bounds(String glyph, int size, int advance) {
+            this(glyph, size, advance, Component.text(glyph).font(BOUNDS_FONT));
+        }
+    }
 
     private static final List<Bounds> BOUNDS =
             List.of(
@@ -144,7 +153,11 @@ public final class DialogCanvas {
         }
     }
 
-    public record Hit(int x, int row, int width, int rows, String action) {}
+    public record Hit(int x, int row, int width, int rows, String action, Component tooltip) {
+        public Hit(int x, int row, int width, int rows, String action) {
+            this(x, row, width, rows, action, null);
+        }
+    }
 
     private final MenuTheme theme;
     private final int width;
@@ -204,9 +217,23 @@ public final class DialogCanvas {
         tooltips.put(action, text);
     }
 
+    /** Adds a hover-only tooltip region without any click action. */
+    public void hover(int x, int row, int width, int rows, Component tooltip) {
+        if (tooltip != null) {
+            hits.add(new Hit(x, row, width, rows, null, tooltip));
+        }
+    }
+
     private Component interactive(Component component, String action) {
-        Component result = component.clickEvent(click.apply(action));
-        Component tooltip = tooltips.get(action);
+        return interactive(component, action, null);
+    }
+
+    private Component interactive(Component component, String action, Component directTooltip) {
+        Component result = action != null ? component.clickEvent(click.apply(action)) : component;
+        Component tooltip =
+                directTooltip != null
+                        ? directTooltip
+                        : (action != null ? tooltips.get(action) : null);
         return tooltip == null ? result : result.hoverEvent(HoverEvent.showText(tooltip));
     }
 
@@ -252,9 +279,13 @@ public final class DialogCanvas {
     }
 
     public void sprite(int x, int row, Skin skin, String action) {
-        sprites.add(new Sprite(x, row, theme.skin(skin), action, null, 1, group));
-        if (action != null) {
-            hits.add(new Hit(x, row, skin.width(), skin.rows(), action));
+        sprite(x, row, skin, action, null);
+    }
+
+    public void sprite(int x, int row, Skin skin, String action, Component tooltip) {
+        sprites.add(new Sprite(x, row, theme.skin(skin), action, tooltip, null, 1, group));
+        if (action != null || tooltip != null) {
+            hits.add(new Hit(x, row, skin.width(), skin.rows(), action, tooltip));
         }
     }
 
@@ -269,7 +300,7 @@ public final class DialogCanvas {
             throw new IllegalArgumentException("Animated icons require one 36px square glyph");
         if (preset == null) throw new IllegalArgumentException("Animation preset is required");
         if (!preset.frame(progress).visible()) return;
-        sprites.add(new Sprite(x, row, skin, action, preset, progress, group));
+        sprites.add(new Sprite(x, row, skin, action, null, preset, progress, group));
         if (action != null) hits.add(new Hit(x - 22, row, 80, 6, action));
     }
 
@@ -477,133 +508,203 @@ public final class DialogCanvas {
         labels.addAll(clipped);
     }
 
+    @SuppressWarnings("unchecked")
     public Component build() {
         TextComponent.Builder result = Component.text();
         int lineWidth = width + WRAP_SLACK;
         int last = transition != null ? lastGroup() : 0;
+
+        // Pre-bucket elements by row once so build() runs in O(rows + elements) instead of
+        // scanning every sprite, label and hit on every row.
+        List<Hit>[] hitsByRow = new List[rows];
+        for (int i = 0, n = hits.size(); i < n; i++) {
+            Hit hit = hits.get(i);
+            int r0 = Math.max(0, hit.row());
+            int r1 = Math.min(rows, hit.row() + hit.rows());
+            for (int r = r0; r < r1; r++) {
+                if (hitsByRow[r] == null) hitsByRow[r] = new ArrayList<>(4);
+                hitsByRow[r].add(hit);
+            }
+        }
+        List<Sprite>[] spritesByRow = new List[rows];
+        List<Sprite> animatedSprites = null;
+        List<Sprite> movingSprites = null;
+        for (int i = 0, n = sprites.size(); i < n; i++) {
+            Sprite sprite = sprites.get(i);
+            int r = sprite.row();
+            if (r >= 0 && r < rows) {
+                if (spritesByRow[r] == null) spritesByRow[r] = new ArrayList<>(4);
+                spritesByRow[r].add(sprite);
+            }
+            if (sprite.preset() != null) {
+                if (animatedSprites == null) animatedSprites = new ArrayList<>(4);
+                animatedSprites.add(sprite);
+            }
+            if (transition != null && sprite.preset() == null) {
+                CanvasTransition.State moving = motion(sprite.group(), null, last);
+                if (moving != null
+                        && !moving.settled()
+                        && (moving.visible() || sprite.action() != null)) {
+                    if (movingSprites == null) movingSprites = new ArrayList<>(8);
+                    movingSprites.add(sprite);
+                }
+            }
+        }
+        List<Label>[] labelsByRow = new List[rows];
+        for (int i = 0, n = labels.size(); i < n; i++) {
+            Label label = labels.get(i);
+            int r = label.row();
+            if (r >= 0 && r < rows) {
+                if (labelsByRow[r] == null) labelsByRow[r] = new ArrayList<>(4);
+                labelsByRow[r].add(label);
+            }
+        }
+
+        int[] cutsBuf = new int[16];
+        Component negLineWidth = space(-lineWidth);
+        Component posLineWidth = space(lineWidth);
+
         for (int row = 0; row < rows; row++) {
             // Hit advances come first so getStyleAtWidth sees a positive, monotonic click grid.
             // Following negative advances paint the visual layers on the same coordinates.
-            TreeSet<Integer> cuts = new TreeSet<>();
-            cuts.add(0);
-            cuts.add(lineWidth);
-            for (Hit hit : hits) {
-                if (row >= hit.row() && row < hit.row() + hit.rows()) {
-                    cuts.add(hit.x());
-                    cuts.add(hit.x() + hit.width());
+            List<Hit> rowHits = hitsByRow[row];
+            if (rowHits == null) {
+                result.append(posLineWidth);
+            } else {
+                int needed = 2 + rowHits.size() * 2;
+                if (cutsBuf.length < needed) {
+                    cutsBuf = new int[Math.max(needed, cutsBuf.length * 2)];
                 }
-            }
-            List<Integer> points = new ArrayList<>(cuts);
-            for (int i = 0; i + 1 < points.size(); i++) {
-                int start = points.get(i);
-                int end = points.get(i + 1);
-                Hit found = null;
-                for (Hit hit : hits) {
-                    if (row >= hit.row()
-                            && row < hit.row() + hit.rows()
-                            && start >= hit.x()
-                            && end <= hit.x() + hit.width()) {
-                        found = hit;
+                int count = 0;
+                cutsBuf[count++] = 0;
+                cutsBuf[count++] = lineWidth;
+                for (int i = 0, n = rowHits.size(); i < n; i++) {
+                    Hit hit = rowHits.get(i);
+                    cutsBuf[count++] = hit.x();
+                    cutsBuf[count++] = hit.x() + hit.width();
+                }
+                Arrays.sort(cutsBuf, 0, count);
+                int unique = 1;
+                for (int i = 1; i < count; i++) {
+                    if (cutsBuf[i] != cutsBuf[unique - 1]) {
+                        cutsBuf[unique++] = cutsBuf[i];
                     }
                 }
-                Component region = space(end - start);
-                if (found != null) {
-                    region = interactive(region, found.action());
+                for (int i = 0; i + 1 < unique; i++) {
+                    int start = cutsBuf[i];
+                    int end = cutsBuf[i + 1];
+                    Hit found = null;
+                    for (int h = 0, hn = rowHits.size(); h < hn; h++) {
+                        Hit hit = rowHits.get(h);
+                        if (start >= hit.x() && end <= hit.x() + hit.width()) {
+                            found = hit;
+                        }
+                    }
+                    Component region = space(end - start);
+                    if (found != null) {
+                        region = interactive(region, found.action(), found.tooltip());
+                    }
+                    result.append(region);
                 }
-                result.append(region);
             }
-            result.append(space(-lineWidth));
-            for (Sprite sprite : sprites) {
-                if (row != sprite.row()) {
-                    continue;
-                }
-                CanvasTransition.State moving = motion(sprite.group(), sprite.preset(), last);
-                if (moving != null && !moving.visible()) continue;
-                boolean shifted = moving != null && !moving.settled();
-                result.append(space(sprite.x()));
-                if (sprite.preset() != null)
-                    result.append(Component.text("\uE000").font(sprite.skin().font()));
-                if (shifted) result.append(Component.text("\uE000").font(TRANSITION_FONT));
-                for (Slice slice : slices(sprite.skin())) {
-                    Component glyph =
-                            Component.text(String.valueOf((char) slice.glyph()))
-                                    .font(sprite.skin().font())
-                                    .color(NamedTextColor.WHITE);
+            result.append(negLineWidth);
+            List<Sprite> rowSprites = spritesByRow[row];
+            if (rowSprites != null) {
+                for (int s = 0, sn = rowSprites.size(); s < sn; s++) {
+                    Sprite sprite = rowSprites.get(s);
+                    CanvasTransition.State moving = motion(sprite.group(), sprite.preset(), last);
+                    if (moving != null && !moving.visible()) continue;
+                    boolean shifted = moving != null && !moving.settled();
+                    result.append(space(sprite.x()));
                     if (sprite.preset() != null)
-                        glyph =
-                                glyph.color(
-                                        TextColor.color(sprite.preset().color(sprite.progress())));
-                    if (shifted) glyph = glyph.color(TextColor.color(moving.color()));
-                    if (sprite.action() != null) {
-                        glyph = interactive(glyph, sprite.action());
+                        result.append(Component.text("\uE000").font(sprite.skin().font()));
+                    if (shifted) result.append(TRANSITION_ENTER);
+                    List<Slice> skinSlices = slices(sprite.skin());
+                    for (int k = 0, kn = skinSlices.size(); k < kn; k++) {
+                        Slice slice = skinSlices.get(k);
+                        Component glyph =
+                                Component.text(String.valueOf((char) slice.glyph()))
+                                        .font(sprite.skin().font())
+                                        .color(NamedTextColor.WHITE);
+                        if (sprite.preset() != null)
+                            glyph =
+                                    glyph.color(
+                                            TextColor.color(
+                                                    sprite.preset().color(sprite.progress())));
+                        if (shifted) glyph = glyph.color(TextColor.color(moving.color()));
+                        if (sprite.action() != null || sprite.tooltip() != null) {
+                            glyph = interactive(glyph, sprite.action(), sprite.tooltip());
+                        }
+                        result.append(glyph);
+                        // Bitmap advances trim transparent right edges. Restore the
+                        // texture cell width using the compiled, measured advance.
+                        result.append(space(slice.width() - slice.advance()));
                     }
-                    result.append(glyph);
-                    // Bitmap advances trim transparent right edges. Restore the
-                    // texture cell width using the compiled, measured advance.
-                    result.append(space(slice.width() - slice.advance()));
+                    if (sprite.preset() != null) {
+                        result.append(Component.text("\uE001").font(sprite.skin().font()));
+                    }
+                    if (shifted) result.append(TRANSITION_EXIT);
+                    result.append(space(-sprite.x() - sprite.skin().width()));
                 }
-                if (sprite.preset() != null) {
-                    result.append(Component.text("\uE001").font(sprite.skin().font()));
-                }
-                if (shifted) result.append(Component.text("\uE001").font(TRANSITION_FONT));
-                result.append(space(-sprite.x() - sprite.skin().width()));
             }
             // Space-only rows lack the CPU draw bounds required by modern client hit testing.
             // Six overlapping existing 36px bounds glyphs cover the fixed 80x54 click cell.
             // They also keep the shader-shifted run inside the client's CPU clipping bounds.
-            for (Sprite sprite : sprites) {
-                if (sprite.preset() == null) continue;
-                int offset = row - sprite.row();
-                if (offset != 0 && (offset != 2 || sprite.action() == null)) continue;
-                int cells = sprite.action() == null ? 1 : 3;
-                for (int cell = 0; cell < cells; cell++) {
-                    int at = sprite.x() + (cells == 1 ? 0 : (cell - 1) * 22);
-                    Component bounds =
-                            Component.text("\uF124")
-                                    .font(Key.key("dialogmenu_settings:native_bounds"));
-                    if (sprite.action() != null) bounds = interactive(bounds, sprite.action());
-                    result.append(space(at));
-                    result.append(bounds);
-                    result.append(space(-at - 37));
+            if (animatedSprites != null) {
+                for (int s = 0, sn = animatedSprites.size(); s < sn; s++) {
+                    Sprite sprite = animatedSprites.get(s);
+                    int offset = row - sprite.row();
+                    if (offset != 0 && (offset != 2 || sprite.action() == null)) continue;
+                    int cells = sprite.action() == null ? 1 : 3;
+                    for (int cell = 0; cell < cells; cell++) {
+                        int at = sprite.x() + (cells == 1 ? 0 : (cell - 1) * 22);
+                        Component bounds = ANIM_BOUNDS_GLYPH;
+                        if (sprite.action() != null || sprite.tooltip() != null) {
+                            bounds = interactive(bounds, sprite.action(), sprite.tooltip());
+                        }
+                        result.append(space(at));
+                        result.append(bounds);
+                        result.append(space(-at - 37));
+                    }
                 }
             }
-            for (Sprite sprite : sprites) {
-                CanvasTransition.State moving = motion(sprite.group(), sprite.preset(), last);
-                if (moving != null
-                        && !moving.settled()
-                        && (moving.visible() || sprite.action() != null))
-                    transitionBounds(result, sprite, row);
+            if (movingSprites != null) {
+                for (int s = 0, sn = movingSprites.size(); s < sn; s++) {
+                    transitionBounds(result, movingSprites.get(s), row);
+                }
             }
-            for (Label label : labels) {
-                if (label.row() != row) {
-                    continue;
+            List<Label> rowLabels = labelsByRow[row];
+            if (rowLabels != null) {
+                for (int l = 0, ln = rowLabels.size(); l < ln; l++) {
+                    Label label = rowLabels.get(l);
+                    // Vanilla text colour carries no opacity: a label waits until its group
+                    // settles.
+                    if (transition != null
+                            && !transition.state(label.group(), direction, tick, last).settled()) {
+                        continue;
+                    }
+                    result.append(space(label.x()));
+                    MeasuredText measured = label.text();
+                    if (label.action() != null) {
+                        // Apply actions before native CJK positioning adds its off-screen advances.
+                        List<MeasuredGlyph> original = measured.glyphs();
+                        List<MeasuredGlyph> bound = new ArrayList<>(original.size());
+                        for (int g = 0, gn = original.size(); g < gn; g++) {
+                            MeasuredGlyph glyph = original.get(g);
+                            bound.add(
+                                    new MeasuredGlyph(
+                                            interactive(glyph.component(), label.action()),
+                                            glyph.advance()));
+                        }
+                        measured = new MeasuredText(bound);
+                    }
+                    Component text =
+                            measured.component().colorIfAbsent(TextColor.color(label.color()));
+                    result.append(text);
+                    result.append(space(-label.x() - label.text().advance()));
                 }
-                // Vanilla text colour carries no opacity: a label waits until its group settles.
-                if (transition != null
-                        && !transition.state(label.group(), direction, tick, last).settled()) {
-                    continue;
-                }
-                result.append(space(label.x()));
-                MeasuredText measured = label.text();
-                if (label.action() != null) {
-                    // Apply actions before native CJK positioning adds its off-screen advances.
-                    measured =
-                            new MeasuredText(
-                                    measured.glyphs().stream()
-                                            .map(
-                                                    glyph ->
-                                                            new MeasuredGlyph(
-                                                                    interactive(
-                                                                            glyph.component(),
-                                                                            label.action()),
-                                                                    glyph.advance()))
-                                            .toList());
-                }
-                Component text = measured.component().colorIfAbsent(TextColor.color(label.color()));
-                result.append(text);
-                result.append(space(-label.x() - label.text().advance()));
             }
-            result.append(space(lineWidth));
+            result.append(posLineWidth);
             if (row < rows - 1) {
                 result.append(Component.newline());
             }
@@ -621,19 +722,29 @@ public final class DialogCanvas {
         int offset = row - sprite.row();
         int height = sprite.skin().rows();
         if (offset < 0 || offset >= height || offset % 4 != 0) return;
-        if (sprite.action() == null && offset != 0) return;
+        if (sprite.action() == null && sprite.tooltip() == null && offset != 0) return;
         int strip = Math.min(4, height - offset) * 9;
         int span =
-                sprite.action() == null ? 9 : Math.min(strip, Math.max(9, sprite.skin().width()));
+                sprite.action() == null && sprite.tooltip() == null
+                        ? 9
+                        : Math.min(strip, Math.max(9, sprite.skin().width()));
         Bounds bounds = BOUNDS.getFirst();
-        for (Bounds candidate : BOUNDS) if (candidate.size() <= span) bounds = candidate;
-        int width = sprite.action() == null ? bounds.size() : sprite.skin().width();
+        for (int i = 0, n = BOUNDS.size(); i < n; i++) {
+            Bounds candidate = BOUNDS.get(i);
+            if (candidate.size() <= span) bounds = candidate;
+        }
+        int width =
+                sprite.action() == null && sprite.tooltip() == null
+                        ? bounds.size()
+                        : sprite.skin().width();
         int count = Math.max(1, (width + bounds.size() - 1) / bounds.size());
         for (int cell = 0; cell < count; cell++) {
             int at =
                     sprite.x() + Math.min(cell * bounds.size(), Math.max(0, width - bounds.size()));
-            Component glyph = Component.text(bounds.glyph()).font(BOUNDS_FONT);
-            if (sprite.action() != null) glyph = interactive(glyph, sprite.action());
+            Component glyph = bounds.component();
+            if (sprite.action() != null || sprite.tooltip() != null) {
+                glyph = interactive(glyph, sprite.action(), sprite.tooltip());
+            }
             result.append(space(at));
             result.append(glyph);
             result.append(space(-at - bounds.advance()));

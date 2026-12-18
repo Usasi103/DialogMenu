@@ -71,11 +71,11 @@ public final class TemplateParser {
         if (geometry != null) {
             keys(
                     geometry,
-                    Kt.setOf("Width", "Rows", "Background", "HideFocusOutline"),
+                    Kt.setOf("Width", "Rows", "Background", "HideFocusOutline", "Footer"),
                     path + ".Canvas");
         }
         int width = integer(geometry, "Width", 552, 180, 960, path);
-        int rows = integer(geometry, "Rows", 20, 8, 32, path);
+        int rows = integer(geometry, "Rows", 20, 8, 128, path);
         Kt.require(
                 geometry == null
                         || !geometry.contains("HideFocusOutline")
@@ -83,8 +83,28 @@ public final class TemplateParser {
                 () -> path + ".Canvas.HideFocusOutline: 需要 true/false");
         boolean hide = geometry != null ? geometry.getBoolean("HideFocusOutline", true) : true;
         Kt.require(
-                !hide || width == 552 && (rows == 20 || rows == 32),
-                () -> path + ".Canvas: 隐藏焦点框支持 552 × 20/32 行；其他尺寸将 HideFocusOutline 设为 false");
+                !hide
+                        || width == 552
+                                && (rows == 20
+                                        || rows == 32
+                                        || rows == 44
+                                        || rows == 48
+                                        || rows == 64
+                                        || rows == 80),
+                () ->
+                        path
+                                + ".Canvas: 隐藏焦点框支持 552 × 20/32/44/48/64/80 行；其他尺寸将 HideFocusOutline 设为 false");
+        String footer = null;
+        if (geometry != null && geometry.contains("Footer")) {
+            Object rawFooter = geometry.get("Footer");
+            if (rawFooter instanceof Boolean flag) {
+                footer = flag ? "关闭" : null;
+            } else if (rawFooter instanceof String text && !text.isBlank()) {
+                footer = line(text, path + ".Canvas.Footer");
+            } else {
+                throw new IllegalArgumentException(path + ".Canvas.Footer: 需要 true/false 或非空按钮文字");
+            }
+        }
         String configuredBackground =
                 geometry != null ? geometry.getString("Background", "panel") : null;
         String backgroundName = configuredBackground != null ? configuredBackground : "panel";
@@ -161,8 +181,8 @@ public final class TemplateParser {
                 Kt.requireNotNull(
                         root.getConfigurationSection("Elements"), () -> path + ": 缺少 Elements");
         Kt.require(
-                section.getKeys(false).size() >= 1 && section.getKeys(false).size() <= 128,
-                () -> path + ".Elements: 需要 1–128 个元素");
+                section.getKeys(false).size() >= 1 && section.getKeys(false).size() <= 256,
+                () -> path + ".Elements: 需要 1–256 个元素");
         List<TemplateElement> elements = new ArrayList<>();
         Map<String, Integer> groups = new LinkedHashMap<>();
         for (String name : section.getKeys(false)) {
@@ -197,7 +217,8 @@ public final class TemplateParser {
                             "TextSize",
                             "FontSize",
                             "Bold",
-                            "Group"),
+                            "Group",
+                            "Tooltip"),
                     location);
             if (conf.contains("Group")) {
                 groups.put(
@@ -440,6 +461,17 @@ public final class TemplateParser {
             } else {
                 cases = Collections.emptyList();
             }
+            Object rawTooltip = conf.get("Tooltip");
+            List<String> tooltip;
+            if (rawTooltip == null) {
+                tooltip = Collections.emptyList();
+            } else if (rawTooltip instanceof String text) {
+                tooltip = Kt.listOf(line(text, location + ".Tooltip"));
+            } else {
+                List<String> parsed = strings(rawTooltip, location + ".Tooltip");
+                Kt.require(parsed.size() <= 16, () -> location + ".Tooltip: 最多 16 行悬停提示");
+                tooltip = parsed;
+            }
             String color = Objects.requireNonNull(conf.getString("Color", "#e7deed"));
             Kt.require(colorPattern.matcher(color).matches(), () -> location + ".Color: #RRGGBB");
             elements.add(
@@ -469,7 +501,8 @@ public final class TemplateParser {
                             textSize,
                             bold,
                             image,
-                            cases));
+                            cases,
+                            tooltip));
         }
         List<TemplateElement> buttons = new ArrayList<>();
         for (TemplateElement element : elements) {
@@ -503,7 +536,8 @@ public final class TemplateParser {
                 variables,
                 elements,
                 placeholders,
-                transition(root, groups, path));
+                transition(root, groups, path),
+                footer);
     }
 
     /**

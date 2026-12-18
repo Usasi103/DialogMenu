@@ -42,11 +42,19 @@ public final class BundledResourcePack {
 
     public static AvailableResourceProvider detect(
             MenuResourcePack config, List<AvailableResourceProvider> available) {
+        ResourcePackProvider required =
+                switch (config.provider()) {
+                    case "craftengine" -> ResourcePackProvider.CRAFT_ENGINE;
+                    case "itemsadder" -> ResourcePackProvider.ITEMS_ADDER;
+                    case "nexo" -> ResourcePackProvider.NEXO;
+                    case "oraxen" -> ResourcePackProvider.ORAXEN;
+                    default -> null;
+                };
         List<AvailableResourceProvider> eligible;
-        if (config.provider().equals("craftengine")) {
+        if (required != null) {
             eligible = new ArrayList<>();
             for (AvailableResourceProvider candidate : available) {
-                if (candidate.provider() == ResourcePackProvider.CRAFT_ENGINE) {
+                if (candidate.provider() == required) {
                     eligible.add(candidate);
                 }
             }
@@ -61,6 +69,11 @@ public final class BundledResourcePack {
             }
         }
         return best;
+    }
+
+    /** Releases unpacked entry arrays once synchronization has finished to reduce retained heap. */
+    public void releaseCache() {
+        entries = null;
     }
 
     public static AvailableResourceProvider select(
@@ -207,9 +220,23 @@ public final class BundledResourcePack {
 
     public ResourcePackInstallResult install(
             MenuResourcePack config, List<AvailableResourceProvider> available) {
+        return install(config, available, "");
+    }
+
+    /**
+     * Exports the unified zip and installs into the selected external pack provider (or custom
+     * BetterHud-style {@code OutputPath} / {@code OutputType}). On Minecraft 26.4+, {@code
+     * overlay_26_4/assets/...} overrides the base 26.3 shaders so external pack mergers receive
+     * version-matched shaders without needing pack.mcmeta overlay support.
+     */
+    public ResourcePackInstallResult install(
+            MenuResourcePack config,
+            List<AvailableResourceProvider> available,
+            String minecraftVersion) {
         try {
             // Validate the entire archive before writing anything.
-            Map<String, byte[]> assets = entries();
+            Map<String, byte[]> rawAssets = entries();
+            Map<String, byte[]> assets = resolveForVersion(rawAssets, minecraftVersion);
             Path exported = safePath(dataDirectory, "resourcepack/DialogMenu-resourcepack.zip");
             WriteResult exportResult =
                     synchronize(
@@ -217,6 +244,35 @@ public final class BundledResourcePack {
                             "resourcepack/export-state.properties",
                             Kt.<String, byte[]>mapOf(
                                     "resourcepack/DialogMenu-resourcepack.zip", archive));
+            if (config.autoInstall() && !config.outputPath().isEmpty()) {
+                Path pluginsRoot = dataDirectory.toAbsolutePath().normalize().getParent();
+                if (pluginsRoot != null) {
+                    String targetPrefix = config.outputPath().replace('\\', '/');
+                    Map<String, byte[]> files = new LinkedHashMap<>();
+                    if ("zip".equals(config.outputType())) {
+                        files.put(targetPrefix + "/DialogMenu-resourcepack.zip", archive);
+                    } else {
+                        for (Map.Entry<String, byte[]> asset : assets.entrySet()) {
+                            String name = asset.getKey();
+                            if (name.startsWith("assets/") || name.equals("pack.mcmeta")) {
+                                files.put(targetPrefix + "/" + name, asset.getValue());
+                            }
+                        }
+                    }
+                    WriteResult customResult =
+                            synchronize(
+                                    pluginsRoot,
+                                    "resourcepack/custom-output-state.properties",
+                                    files,
+                                    Collections.emptyMap(),
+                                    targetPrefix);
+                    List<String> conflicts = new ArrayList<>();
+                    conflicts.addAll(exportResult.conflicts());
+                    conflicts.addAll(customResult.conflicts());
+                    return new ResourcePackInstallResult(
+                            exported, select(config, available), customResult.changed(), conflicts);
+                }
+            }
             AvailableResourceProvider provider = select(config, available);
             if (provider == null) {
                 return new ResourcePackInstallResult(exported, null, 0, exportResult.conflicts());
@@ -228,29 +284,38 @@ public final class BundledResourcePack {
                         default -> prefix;
                     };
             Map<String, byte[]> files = new LinkedHashMap<>();
-            for (Map.Entry<String, byte[]> asset : assets.entrySet()) {
-                String name = asset.getKey();
-                byte[] bytes = asset.getValue();
-                // Oraxen owns pack.mcmeta; CE and IA also generate their own top-level metadata.
-                boolean license =
-                        name.indexOf('/') < 0
-                                && (name.regionMatches(true, 0, "LICENSE", 0, "LICENSE".length())
-                                        || name.regionMatches(
-                                                true, 0, "NOTICE", 0, "NOTICE".length()));
-                if (name.startsWith("assets/")
-                        || license
-                        || provider.provider() == ResourcePackProvider.NEXO) {
-                    files.put(destination + "/" + name, bytes);
+            if ("zip".equals(config.outputType())) {
+                files.put(prefix + "/DialogMenu-resourcepack.zip", archive);
+            } else {
+                for (Map.Entry<String, byte[]> asset : assets.entrySet()) {
+                    String name = asset.getKey();
+                    byte[] bytes = asset.getValue();
+                    // Oraxen owns pack.mcmeta; CE and IA also generate their own top-level
+                    // metadata.
+                    boolean license =
+                            name.indexOf('/') < 0
+                                    && (name.regionMatches(
+                                                    true, 0, "LICENSE", 0, "LICENSE".length())
+                                            || name.regionMatches(
+                                                    true, 0, "NOTICE", 0, "NOTICE".length()));
+                    if (name.startsWith("assets/")
+                            || license
+                            || provider.provider() == ResourcePackProvider.NEXO) {
+                        files.put(destination + "/" + name, bytes);
+                    }
+                }
+                if (provider.provider() == ResourcePackProvider.CRAFT_ENGINE) {
+                    files.put(
+                            prefix + "/pack.yml",
+                            ("author: DialogMenu\ndescription: Bundled DialogMenu menu resources\n"
+                                            + "version: '1.0'\nnamespace: dialogmenu\nenable: true\n")
+                                    .getBytes(StandardCharsets.UTF_8));
                 }
             }
-            if (provider.provider() == ResourcePackProvider.CRAFT_ENGINE) {
-                files.put(
-                        prefix + "/pack.yml",
-                        ("author: DialogMenu\ndescription: Bundled DialogMenu menu resources\n"
-                                        + "version: '1.0'\nnamespace: dialogmenu\nenable: true\n")
-                                .getBytes(StandardCharsets.UTF_8));
-            }
-            ExternalConflicts shared = externalConflicts(provider, assets);
+            ExternalConflicts shared =
+                    "zip".equals(config.outputType())
+                            ? new ExternalConflicts(Collections.emptyMap(), Collections.emptyList())
+                            : externalConflicts(provider, assets);
             Map<String, String> external = new LinkedHashMap<>();
             for (Map.Entry<String, String> conflict : shared.files().entrySet()) {
                 external.put(destination + "/" + conflict.getKey(), conflict.getValue());
@@ -273,7 +338,29 @@ public final class BundledResourcePack {
         } catch (IOException error) {
             // Kotlin has no checked exceptions: the same IOException reaches the caller.
             throw Kt.sneaky(error);
+        } finally {
+            releaseCache();
         }
+    }
+
+    private static Map<String, byte[]> resolveForVersion(
+            Map<String, byte[]> rawAssets, String minecraftVersion) {
+        boolean apply264 = SupportedVersions.is26_4(minecraftVersion);
+        Map<String, byte[]> resolved = new LinkedHashMap<>(rawAssets.size());
+        for (Map.Entry<String, byte[]> entry : rawAssets.entrySet()) {
+            if (!entry.getKey().startsWith("overlay_")) {
+                resolved.put(entry.getKey(), entry.getValue());
+            }
+        }
+        if (apply264) {
+            String prefix = "overlay_26_4/";
+            for (Map.Entry<String, byte[]> entry : rawAssets.entrySet()) {
+                if (entry.getKey().startsWith(prefix)) {
+                    resolved.put(entry.getKey().substring(prefix.length()), entry.getValue());
+                }
+            }
+        }
+        return resolved;
     }
 
     private record WriteResult(int changed, List<String> conflicts) {}
@@ -501,7 +588,8 @@ public final class BundledResourcePack {
             }
             case ORAXEN -> scan.imported(base.resolve("pack/uploads"));
         }
-        for (Map.Entry<String, byte[]> asset : filterAssets(assets).entrySet()) {
+        Map<String, byte[]> filteredAssets = filterAssets(assets);
+        for (Map.Entry<String, byte[]> asset : filteredAssets.entrySet()) {
             String name = asset.getKey();
             byte[] bytes = asset.getValue();
             for (Path root : scan.roots) {
@@ -533,7 +621,7 @@ public final class BundledResourcePack {
         }
         for (Path archive : scan.archives) {
             try (ZipFile zip = new ZipFile(archive.toFile())) {
-                for (Map.Entry<String, byte[]> asset : filterAssets(assets).entrySet()) {
+                for (Map.Entry<String, byte[]> asset : filteredAssets.entrySet()) {
                     String name = asset.getKey();
                     byte[] bytes = asset.getValue();
                     ZipEntry entry = zip.getEntry(name);

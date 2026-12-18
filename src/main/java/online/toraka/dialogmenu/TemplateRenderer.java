@@ -43,6 +43,9 @@ public final class TemplateRenderer {
     /** One pass, so a substituted value is never expanded again. Unknown names stay literal. */
     public static String display(
             String source, Function<String, String> lookup, Function<String, String> papi) {
+        if (source.indexOf('%') < 0 && source.indexOf('{') < 0) {
+            return source;
+        }
         return Kt.replace(
                 DISPLAY,
                 source,
@@ -77,17 +80,26 @@ public final class TemplateRenderer {
 
     public static List<String> wrap(String text, int width, int textSize, boolean bold) {
         List<String> lines = new ArrayList<>();
-        String line = "";
-        for (int i = 0; i < text.length(); i++) {
-            char character = text.charAt(i);
-            if (DialogCanvas.textWidth(line + character, textSize, bold) > width
-                    && !line.isEmpty()) {
-                lines.add(line);
-                line = "";
+        StringBuilder line = new StringBuilder();
+        float lineWidth = 0f;
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            int chars = Character.charCount(cp);
+            float charWidth =
+                    textSize == 8
+                            ? LabelMetrics.width(cp, DialogCanvas.LABEL_FONT, bold)
+                            : TitleFont.width(text.substring(i, i + chars), textSize)
+                                    + (bold ? chars : 0);
+            if ((int) Math.ceil(lineWidth + charWidth) > width && line.length() > 0) {
+                lines.add(line.toString());
+                line.setLength(0);
+                lineWidth = 0f;
             }
-            line += character;
+            line.append(text, i, i + chars);
+            lineWidth += charWidth;
+            i += chars;
         }
-        lines.add(line);
+        lines.add(line.toString());
         return lines;
     }
 
@@ -144,6 +156,14 @@ public final class TemplateRenderer {
             }
             MenuImageRequest image =
                     chosen != null && chosen.image() != null ? chosen.image() : element.image();
+            net.kyori.adventure.text.Component tooltip = null;
+            if (!element.tooltip().isEmpty()) {
+                List<String> expandedLines = new ArrayList<>(element.tooltip().size());
+                for (String tipLine : element.tooltip()) {
+                    expandedLines.add(expand.apply(tipLine));
+                }
+                tooltip = richText.tooltip(expandedLines);
+            }
             switch (element.type()) {
                 // Images keep their provider's font and baseline. A missing image falls back
                 // to text, clipped at the canvas edge so the row cannot wrap.
@@ -154,15 +174,31 @@ public final class TemplateRenderer {
                                 element.row(),
                                 canvas.prepare(imageTag(image)).fit(template.width() - element.x()),
                                 element.color());
+                        if (tooltip != null) {
+                            canvas.hover(
+                                    element.x(),
+                                    element.row(),
+                                    element.width(),
+                                    element.rows(),
+                                    tooltip);
+                        }
                     } else {
+                        String action = element.reaction().nodes().isEmpty() ? null : element.id();
+                        if (action != null && tooltip != null) {
+                            canvas.tooltip(action, tooltip);
+                        }
                         canvas.sprite(
                                 element.x(),
                                 element.row(),
                                 Kt.requireNotNull(sprite),
-                                element.reaction().nodes().isEmpty() ? null : element.id());
+                                action,
+                                action == null ? tooltip : null);
                     }
                 }
                 case "button" -> {
+                    if (tooltip != null) {
+                        canvas.tooltip(element.id(), tooltip);
+                    }
                     canvas.sprite(
                             element.x(), element.row(), Kt.requireNotNull(sprite), element.id());
                     MeasuredText label =
@@ -183,6 +219,14 @@ public final class TemplateRenderer {
                             element.bold());
                 }
                 case "text" -> {
+                    if (tooltip != null) {
+                        canvas.hover(
+                                element.x(),
+                                element.row(),
+                                element.width(),
+                                element.rows(),
+                                tooltip);
+                    }
                     int stride = TitleFont.lineRows(element.textSize());
                     int capacity = element.rows() / stride;
                     List<MeasuredText> lines = new ArrayList<>();

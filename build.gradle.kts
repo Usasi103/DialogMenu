@@ -26,8 +26,8 @@ val keystoneRuntime by tasks.registering(Jar::class) {
 }
 
 dependencies {
-    // Exact Paper 26.3 API/NMS boundary for fullscreen packets and the existing Dialog renderer.
-    add("paperweightDevelopmentBundle", "io.papermc.paper:dev-bundle:26.3.build.142-beta@zip")
+    // Paper 26.4 API/NMS boundary (binary-compatible with Paper 26.3 for all used packet/entity signatures).
+    add("paperweightDevelopmentBundle", "io.papermc.paper:dev-bundle:26.4.build.71-alpha@zip")
     // Read-only resource-pack observer on the player's Netty channel (the server provides Netty).
     compileOnly("io.netty:netty-transport:4.2.15.Final")
     // Other plugins' API jars (PlaceholderAPI), never shipped.
@@ -40,7 +40,7 @@ dependencies {
     // Item-source bridge shipped inside the jar under the same relocated package as before.
     implementation("cn.gtemc:itembridge:1.0.32") { isTransitive = false }
 
-    testImplementation("io.papermc.paper:paper-api:26.3.build.142-beta")
+    testImplementation("io.papermc.paper:paper-api:26.4.build.71-alpha")
     // EmbeddedChannel for the resource-pack observer tests.
     testImplementation("io.netty:netty-transport:4.2.15.Final")
     testImplementation(platform("org.junit:junit-bom:5.12.2"))
@@ -111,13 +111,17 @@ val fullscreenPack = tasks.register<Exec>("fullscreenPack") {
     val client = providers.gradleProperty("fullscreenClientJar").orElse(
         "${System.getenv("LOCALAPPDATA")}/TorakaSelfdev/fullscreen-client-26.3/client.jar"
     )
+    val client264 = providers.gradleProperty("fullscreenClientJar264").orElse(
+        "${System.getenv("LOCALAPPDATA")}/TorakaSelfdev/fullscreen-client-26.4/client.jar"
+    )
     inputs.files("tools/build_fullscreen_pack.py", "design/fullscreen", "design/animation", "design/font/native_cjk.vsh",
-        "src/main/java/online/toraka/dialogmenu/fullscreen/DemoLayout.java", client.get())
+        "src/main/java/online/toraka/dialogmenu/fullscreen/DemoLayout.java", client.get(), client264.get())
     inputs.property("version", project.version)
     val output = layout.buildDirectory.file("generated/fullscreen/DialogMenu-fullscreen.zip")
     outputs.file(output)
     commandLine("py", "-3", "-B", "-X", "utf8", "tools/build_fullscreen_pack.py",
-        "--client", client.get(), "--version", project.version.toString(), "--output", output.get().asFile.absolutePath)
+        "--client", client.get(), "--client264", client264.get(), "--version", project.version.toString(),
+        "--output", output.get().asFile.absolutePath)
 }
 // Protocol validation is an isolated test plugin, never included in the production JAR.
 val probe = sourceSets.create("probe")

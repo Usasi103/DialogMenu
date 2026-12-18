@@ -247,6 +247,7 @@ final class AnimationDialog {
 
     /** Called by the existing read-only Netty observer; only invalidation happens off-thread. */
     static void sent(UUID uuid, Object packet) {
+        if (SESSIONS.isEmpty()) return;
         if (packet instanceof BundlePacket<?> bundle) {
             for (Object part : bundle.subPackets()) sent(uuid, part);
             return;

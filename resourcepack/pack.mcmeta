@@ -6,8 +6,23 @@
       1
     ],
     "max_format": [
-      97,
-      1
+      104,
+      0
+    ]
+  },
+  "overlays": {
+    "entries": [
+      {
+        "directory": "overlay_26_4",
+        "min_format": [
+          104,
+          0
+        ],
+        "max_format": [
+          104,
+          0
+        ]
+      }
     ]
   }
 }

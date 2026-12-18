@@ -143,6 +143,7 @@ final class DialogCamera implements Listener {
 
     /** Read-only Netty observation: foreign screens/clear/camera packets invalidate immediately. */
     static void sent(UUID uuid, Object packet) {
+        if (SESSIONS.isEmpty()) return;
         if (packet instanceof BundlePacket<?> bundle) {
             for (Object part : bundle.subPackets()) sent(uuid, part);
             return;

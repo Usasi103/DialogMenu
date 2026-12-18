@@ -41,6 +41,9 @@ public final class TemplateDialog {
     /** Not an element ID (those start with a letter): the 1px exit button that ESC triggers. */
     private static final String ESCAPE = "_escape";
 
+    /** Optional native footer close button route (plays exit transition if configured). */
+    private static final String FOOTER_CLOSE = "_close";
+
     /**
      * One shown canvas page. {@code token} prefixes click routes and changes once a click is
      * accepted or the page starts leaving; {@code id} stays fixed for the ESC route. {@code
@@ -56,7 +59,9 @@ public final class TemplateDialog {
         final long opened = System.currentTimeMillis();
         final CanvasTransition transition;
         final Component title;
+        final Component footer;
         final int width;
+        final Map<String, TemplateElement> elementsById;
         volatile String token = id;
         volatile boolean playing;
         boolean leaving;
@@ -73,13 +78,17 @@ public final class TemplateDialog {
                 Map<String, String> values,
                 CanvasTransition transition,
                 Component title,
-                int width) {
+                Component footer,
+                int width,
+                Map<String, TemplateElement> elementsById) {
             this.player = player;
             this.template = template;
             this.values = values;
             this.transition = transition;
             this.title = title;
+            this.footer = footer;
             this.width = width;
+            this.elementsById = elementsById;
         }
     }
 
@@ -211,6 +220,7 @@ public final class TemplateDialog {
 
     /** Called by the read-only Netty observer: a foreign screen or clear stops playback. */
     static void sent(UUID uuid, Object packet) {
+        if (SESSIONS.isEmpty()) return;
         if (packet instanceof BundlePacket<?> bundle) {
             for (Object part : bundle.subPackets()) sent(uuid, part);
             return;
@@ -299,20 +309,33 @@ public final class TemplateDialog {
                         : null;
         Session replaced = SESSIONS.get(player.getUniqueId());
         if (replaced != null) stopPlayback(replaced);
+        RichMenuText richText = MenuImages.text(player);
+        Map<String, TemplateElement> elementsById =
+                new java.util.HashMap<>(template.elements().size() * 2);
+        for (TemplateElement candidate : template.elements()) {
+            elementsById.put(candidate.id(), candidate);
+        }
+        Component footerLabel =
+                template.footer() != null
+                        ? richText.component(
+                                display(player, template, context).apply(template.footer()))
+                        : null;
         Session session =
                 new Session(
                         player,
                         id,
                         values,
                         transition,
-                        MenuImages.text(player).component(template.title()),
-                        template.width() + (template.hideFocus() ? 24 : 10));
+                        richText.component(template.title()),
+                        footerLabel,
+                        template.width() + (template.hideFocus() ? 24 : 10),
+                        elementsById);
         session.canvas =
                 TemplateRenderer.render(
                         template,
                         context,
                         display(player, template, context),
-                        MenuImages.text(player),
+                        richText,
                         action -> {
                             session.actions.add(action);
                             return DialogClicks.custom(
@@ -371,16 +394,34 @@ public final class TemplateDialog {
         Player player = session.player;
         Component content = session.canvas.build();
         ActionButton camera = DialogCamera.escape(player);
-        // A transition page needs to hear about ESC, or the next frame would reopen it.
-        ActionButton exit =
-                camera != null || session.transition == null
-                        ? camera
-                        : ActionButton.create(
-                                Component.empty(),
-                                null,
-                                1,
-                                DialogAction.customClick(
-                                        Key.key(NAMESPACE, session.id + "/" + ESCAPE), null));
+        DialogType dialogType;
+        if (session.footer != null) {
+            ActionButton closeButton =
+                    ActionButton.create(
+                            session.footer,
+                            null,
+                            150,
+                            DialogAction.customClick(
+                                    Key.key(NAMESPACE, session.id + "/" + FOOTER_CLOSE), null));
+            dialogType = DialogType.notice(closeButton);
+        } else {
+            // A transition page needs to hear about ESC, or the next frame would reopen it.
+            ActionButton exit =
+                    camera != null || session.transition == null
+                            ? camera
+                            : ActionButton.create(
+                                    Component.empty(),
+                                    null,
+                                    1,
+                                    DialogAction.customClick(
+                                            Key.key(NAMESPACE, session.id + "/" + ESCAPE), null));
+            // An empty dialog list has no native buttons. The canvas supplies its own close button;
+            // ESC remains available.
+            dialogType =
+                    DialogType.dialogList(RegistrySet.keySet(RegistryKey.DIALOG))
+                            .exitAction(exit)
+                            .build();
+        }
         Dialog dialog =
                 Dialog.create(
                         factory ->
@@ -398,15 +439,7 @@ public final class TemplateDialog {
                                                                                 content,
                                                                                 session.width)))
                                                         .build())
-                                        .type(
-                                                // An empty dialog list has no native buttons. The
-                                                // canvas supplies its own close button; ESC
-                                                // remains available.
-                                                DialogType.dialogList(
-                                                                RegistrySet.keySet(
-                                                                        RegistryKey.DIALOG))
-                                                        .exitAction(exit)
-                                                        .build()));
+                                        .type(dialogType));
         Set<Object> mine =
                 SENT.computeIfAbsent(
                         player.getUniqueId(), ignored -> ConcurrentHashMap.newKeySet());
@@ -487,6 +520,10 @@ public final class TemplateDialog {
             discard(session);
             return;
         }
+        if (route.equals(session.id + "/" + FOOTER_CLOSE)) {
+            leave(player, player::closeDialog);
+            return;
+        }
         if (!player.hasPermission("playersettings.use") || session.leaving) {
             return;
         }
@@ -500,13 +537,7 @@ public final class TemplateDialog {
         if (template == null) {
             return;
         }
-        TemplateElement element = null;
-        for (TemplateElement candidate : template.elements()) {
-            if (candidate.id().equals(id)) {
-                element = candidate;
-                break;
-            }
-        }
+        TemplateElement element = session.elementsById.get(id);
         if (element == null) {
             return;
         }

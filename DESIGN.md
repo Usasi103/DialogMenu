@@ -5,8 +5,8 @@
 
 | 包 | 核心类型 | 职责 |
 | --- | --- | --- |
-| `online.toraka.dialogmenu` | `DialogMenu`、`MenuRuntime`、`MenuRepository`、`SimpleMenuParser`、`SimpleMenuParserHelpers`、`MenuConfigParser`、`DialogCanvas`、`DialogCanvasMetrics`、`MenuDialog`、`TemplateDialog`、`AnimationDialog`、`DialogCamera`、`CameraScene`、`BundledResourcePack`、`ResourcePackPackets`、`StartupLanguages`、`StartupUpdates`、`ItemSources`、`MenuItemSources` | 插件生命周期、YAML 菜单/模板解析与热重载预检、9px 网格画布排版与着色器动画渲染、内置资源包导出、Netty 资源包状态观察、多物品源适配与 Keystone `0.4.0` 语言/更新检测集成 |
-| `online.toraka.dialogmenu.fullscreen` | `FullscreenSession`、`DemoLayout`、指针与状态类型 | 显式声明的全屏菜单会话、输入指针状态与 Paper 26.3 全屏协议适配 |
+| `online.toraka.dialogmenu` | `DialogMenu`、`SupportedVersions`、`MenuRuntime`、`MenuRepository`、`SimpleMenuParser`、`SimpleMenuParserHelpers`、`MenuConfigParser`、`DialogCanvas`、`DialogCanvasMetrics`、`MenuDialog`、`TemplateDialog`、`AnimationDialog`、`DialogCamera`、`CameraScene`、`BundledResourcePack`、`ResourcePackPackets`、`StartupLanguages`、`StartupUpdates`、`ItemSources`、`MenuItemSources` | 插件生命周期、YAML 菜单/模板解析与热重载预检、9px 网格可滚动画布排版与原版 Tooltip/Footer 渲染、着色器动画、BetterHud 风格统一资源包导出与 26.3/26.4 覆盖层适配、零分配 Netty 资源包状态观察、多物品源适配与 Keystone `0.4.0` 集成 |
+| `online.toraka.dialogmenu.fullscreen` | `FullscreenMenus`、`PacketScene`、`PointerChannel`、`CursorPack`、`DemoLayout`、`PointerState` | 显式声明的全屏菜单会话、统一资源包接入与 Paper 26.3 / 26.4 全屏协议适配 |
 
 ## 2. 关键流程
 1. **启动预检与保护**：`StartupLanguages` 通过 Keystone `0.4.0` 的 `Lang.installValidated(...)` 装载已预检语言快照；`StartupUpdates` 通过 `UpdateChecker.start(plugin, repo, UpdateSettings)` 在备份失败降级路径直接启动内存默认更新检测，不再反射侵入 Keystone 内部字段。

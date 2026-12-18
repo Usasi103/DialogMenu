@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.14] · 2026-12-18
+
+- **新增上下滚动任务树示例（`/dmenu open demo-quest-tree`）**：
+  - 放宽 `canvas` 高度至 `8..128` 行（`HideFocusOutline` 支持 20/32/44/48/64/80 行），新增元素级 YAML `Tooltip`（支持多行 MiniMessage 颜色、纯悬停无点击区域）与画布底部原生 `Canvas.Footer` 关闭按钮，超出屏幕高度后直接触发 Minecraft 原生 Dialog 滚轮滑动，零额外发包。
+  - 新增原尺寸像素素材（`tools/build_quest_tree_assets.py`）：27×27px 任务节点圆框（已完成绿/进行中橙/可接取蓝/未解锁灰）、9×9px 模块化连线（高亮/暗色 11 种）与 16×16px 神秘问号图标；示例中已完成/进行中/下一步任务展示真实图标与说明，再下一步任务统一替换为问号且不剧透任务内容，点击进行中节点可实时模拟推进解锁。
+- **更新 Paper / MC 26.4 支持并保持 26.3 兼容**：
+  - 升级 Paperweight 开发包至 `26.4.build.71-alpha`，验证所用全部 NMS 包/实体签名与 Paper 26.3 二进制兼容；新增 `SupportedVersions` 同时支持 `26.3` / `26.4`（含 `26.4.x`）。
+  - 适配 26.4 移除 `#define IS_GUI` 着色器宏的变化（统一改用 `ProjMat[3][3]` 与 `dmLocal` 标志），统一资源包 `pack.mcmeta` 升级至 `[97, 1]..[104, 0]` 并内置 `overlay_26_4` 覆盖层，接入外部资源包插件时按当前服务端 MC 版本自动写入对应着色器。
+- **BetterHud 风格统一资源包托管与全屏发包整合**：
+  - 全屏菜单默认复用 `config.yml` 的统一资源包（CraftEngine / ItemsAdder / Nexo / Oraxen / External / URL），不再强制启动 `CursorPack` 独立 HTTP 服务或要求填写 `fullscreen.yml` 的 `pack-url`（保留 `use-unified-pack: false` 兼容旧独立托管模式）。
+  - `config.yml.ResourcePack.Provider` 显式支持 `Auto / CraftEngine / ItemsAdder / Nexo / Oraxen / URL / External`，新增 `OutputPath`（相对 `plugins/` 自定义输出目录）与 `OutputType: folder|zip`；资源同步后立即释放内存中的 ZIP 字节与解压缓存。
+- **6 项插件性能与内存优化**：
+  - `ResourcePackPackets` Netty IO 线程热路径改用零分配 Mojang `instanceof Packet<?>` 与 `CraftPlayer` 直取 `Channel`，消除每包 `getSimpleName()` 与反射查表；`DialogCamera` / `AnimationDialog` / `TemplateDialog` 入口增加 `SESSIONS.isEmpty()` 早退。
+  - `DialogCanvas.build()` 按行预分桶、用 `int[]` 替代每行 `TreeSet<Integer>` 装箱、消除热路径 `Stream`；`DialogCanvasMetrics` 静态预缓存 `SPACE_CACHE[-512..512]` 并用 Fastutil `Int2IntOpenHashMap` 替代 `Properties` 查表。
+  - `RichMenuText` 共享 `static final MiniMessage` 单例并在 `MenuImages` 按 `Locale` 复用有界缓存；`LabelMetrics` 编译为 ASCII 快速数组 + 原始数组二分查找，零 `int[]` / 单字符 `String` 分配；`NativeMenuFont` 预缓存定位组件；`fit()` / `wrap()` 优化为 $O(N)$。
+  - `MenuResources`（CraftEngine）与 `MenuDialog`（LootBeam）反射改用初始化期缓存 `MethodHandle`；`TemplateDialog` 点击查找改用 $O(1)$ 元素索引表，`MenuDialog.expandText` / `TemplateRenderer.display` 无占位符时零正则快路径返回。
+
 ## [0.2.13] · 2026-12-12
 
 - 共享库升级至 Keystone `0.4.0`（`libs/keystone-0.4.0.jar`），经 `keystoneRuntime` 剔除根 `LICENSE` 并在 Shadow 阶段重定位与最小化；清理旧版 `libs/keystone-0.3.5.jar`（JAR 从 1,994,639 B 缩至 1,375,442 B，减少 31.0%）。

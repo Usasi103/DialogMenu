@@ -184,7 +184,7 @@ public final class MenuRuntime {
             } else if (DialogMenu.fullscreen() != null) {
                 DialogMenu.fullscreen().request(player);
             } else {
-                player.sendMessage("DialogMenu：当前服务器不支持全屏菜单，需要 Paper 26.3。");
+                player.sendMessage("DialogMenu：当前服务器不支持全屏菜单，需要 Paper 26.3 或 26.4。");
             }
             return;
         }

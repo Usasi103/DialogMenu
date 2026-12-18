@@ -1,4 +1,4 @@
-// Called after the vanilla 26.3 text shader.
+// Called after the vanilla 26.3 / 26.4 text shader.
 layout(location = 4) flat out int dmLocal;
 layout(location = 5) out vec2 dmCanvas;
 layout(location = 6) out vec3 dmView;
@@ -7,12 +7,13 @@ uniform sampler2D Sampler0;
 #include <minecraft:globals.glsl>
 
 void dm_local_vertex() {
-    dmLocal = 0;
+    // -1 = 3D perspective world text, 0 = orthographic GUI text, 1 = fullscreen canvas tile.
+    dmLocal = ProjMat[3][3] < 0.5 ? -1 : 0;
     dmCanvas = vec2(0.0);
     dmView = vec3(0.0);
     dmTexel = vec2(0.0);
-#if !defined(IS_GUI) && !defined(IS_GRAYSCALE)
-    if (all(equal(ivec3(round(Color.rgb * 255.0)), ivec3(253, 23, 171)))) {
+#ifndef IS_GRAYSCALE
+    if (ProjMat[3][3] < 0.5 && all(equal(ivec3(round(Color.rgb * 255.0)), ivec3(253, 23, 171)))) {
         // Atlas UVs carry the actual corner. Vertex indices can be reordered by batching.
         ivec2 size = textureSize(Sampler0, 0);
         ivec2 texel = clamp(ivec2(UV0 * size), ivec2(0), size - 1);

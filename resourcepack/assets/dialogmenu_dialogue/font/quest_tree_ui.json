@@ -1,0 +1,23 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "dialogmenu_dialogue:ui/quest_tree_nodes.png",
+      "height": 27,
+      "ascent": 7,
+      "chars": [
+        "\ue000\ue001\ue002\ue003"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "dialogmenu_dialogue:ui/quest_tree_lines.png",
+      "height": 9,
+      "ascent": 7,
+      "chars": [
+        "\ue004\ue005\ue006\ue007\ue008\ue009\ue00a\ue00b\ue00c\ue00d\ue00e",
+        "\ue00f\ue010\ue011\ue012\ue013\ue014\ue015\ue016\ue017\ue018\ue019"
+      ]
+    }
+  ]
+}

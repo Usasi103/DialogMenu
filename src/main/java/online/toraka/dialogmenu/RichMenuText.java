@@ -2,13 +2,13 @@ package online.toraka.dialogmenu;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -26,19 +26,12 @@ import net.kyori.adventure.text.minimessage.tag.standard.StandardTags;
 /** Only the three explicit tags opt text into MiniMessage; existing plain text stays literal. */
 public final class RichMenuText {
 
+    private static final int CACHE_LIMIT = 2048;
     private static final Pattern RICH =
             Pattern.compile("<(?:image|i18n|l10n):", Pattern.CASE_INSENSITIVE);
     private static final Pattern UNRESOLVED =
             Pattern.compile("<(?:image|i18n|l10n|arg):", Pattern.CASE_INSENSITIVE);
-
-    private record Parsed(Component component, Map<Key, MenuImage> images) {}
-
-    private final MenuTranslations translations;
-    private final Locale locale;
-    private final Function<MenuImageRequest, MenuImage> images;
-    private final Consumer<String> warning;
-    private final Map<String, Parsed> cache = new HashMap<>();
-    private final MiniMessage mini =
+    private static final MiniMessage MINI =
             MiniMessage.builder()
                     .tags(
                             TagResolver.resolver(
@@ -46,6 +39,14 @@ public final class RichMenuText {
                                     StandardTags.decorations(),
                                     StandardTags.reset()))
                     .build();
+
+    private record Parsed(Component component, Map<Key, MenuImage> images) {}
+
+    private final MenuTranslations translations;
+    private final Locale locale;
+    private final Function<MenuImageRequest, MenuImage> images;
+    private final Consumer<String> warning;
+    private final Map<String, Parsed> cache = new ConcurrentHashMap<>();
 
     public RichMenuText() {
         this(new MenuTranslations());
@@ -111,7 +112,7 @@ public final class RichMenuText {
                                 return Tag.selfClosingInserting(
                                         deserialize(value, stack, Collections.emptyList()));
                             });
-            return mini.deserialize(
+            return MINI.deserialize(
                     text,
                     imageTag,
                     translationTag("i18n", stack),
@@ -146,13 +147,20 @@ public final class RichMenuText {
     }
 
     private Parsed parse(String source) {
-        Parsed cached = cache.get(source);
+        return parse(source, false);
+    }
+
+    private Parsed parse(String source, boolean allowFormatting) {
+        String key = allowFormatting ? "\u0001" + source : source;
+        Parsed cached = cache.get(key);
         if (cached != null) {
             return cached;
         }
         Parse parse = new Parse();
         Component component;
-        if (!RICH.matcher(source).find()) {
+        boolean hasRich =
+                source.indexOf('<') >= 0 && (allowFormatting || RICH.matcher(source).find());
+        if (!hasRich) {
             component = Component.text(source);
         } else {
             try {
@@ -166,26 +174,54 @@ public final class RichMenuText {
             }
         }
         Parsed parsed = new Parsed(sanitize(component), parse.found);
-        cache.put(source, parsed);
+        if (cache.size() >= CACHE_LIMIT) {
+            cache.clear();
+        }
+        cache.put(key, parsed);
         return parsed;
     }
 
     private Component sanitize(Component value) {
         Component next = value;
-        if (value instanceof TextComponent text && UNRESOLVED.matcher(text.content()).find()) {
+        if (value instanceof TextComponent text
+                && text.content().indexOf('<') >= 0
+                && UNRESOLVED.matcher(text.content()).find()) {
             warning.accept("未能解析文本标签：" + text.content());
             next = text.content(text.content().replace('<', '‹').replace('>', '›'));
         }
-        List<Component> children = new ArrayList<>();
-        for (Component child : next.children()) {
-            children.add(sanitize(child));
+        List<Component> oldChildren = next.children();
+        if (oldChildren.isEmpty()) {
+            return next;
+        }
+        List<Component> children = new ArrayList<>(oldChildren.size());
+        for (int i = 0; i < oldChildren.size(); i++) {
+            children.add(sanitize(oldChildren.get(i)));
         }
         return next.children(children);
     }
 
     public Component component(String source) {
-        Parsed parsed = parse(source);
-        return restore(parsed, parsed.component());
+        Parsed parsed = parse(source, false);
+        return parsed.images().isEmpty() ? parsed.component() : restore(parsed, parsed.component());
+    }
+
+    /** Formats multi-line native hover tooltips with standard MiniMessage colors and decorations. */
+    public Component tooltip(List<String> lines) {
+        if (lines.isEmpty()) {
+            return Component.empty();
+        }
+        TextComponent.Builder builder = Component.text();
+        for (int i = 0; i < lines.size(); i++) {
+            if (i > 0) {
+                builder.append(Component.newline());
+            }
+            Parsed parsed = parse(lines.get(i), true);
+            builder.append(
+                    parsed.images().isEmpty()
+                            ? parsed.component()
+                            : restore(parsed, parsed.component()));
+        }
+        return builder.build();
     }
 
     private static Component restore(Parsed parsed, Component component) {
@@ -193,16 +229,20 @@ public final class RichMenuText {
         if (image != null) {
             return image.component();
         }
-        List<Component> children = new ArrayList<>();
-        for (Component child : component.children()) {
-            children.add(restore(parsed, child));
+        List<Component> oldChildren = component.children();
+        if (oldChildren.isEmpty()) {
+            return component;
+        }
+        List<Component> children = new ArrayList<>(oldChildren.size());
+        for (int i = 0; i < oldChildren.size(); i++) {
+            children.add(restore(parsed, oldChildren.get(i)));
         }
         return component.children(children);
     }
 
     public MeasuredText measure(String source, Key font, int size, boolean bold) {
-        Parsed parsed = parse(source);
-        List<MeasuredGlyph> glyphs = new ArrayList<>();
+        Parsed parsed = parse(source, false);
+        List<MeasuredGlyph> glyphs = new ArrayList<>(source.length());
         visit(
                 parsed,
                 glyphs,
@@ -221,40 +261,48 @@ public final class RichMenuText {
             Key font,
             int size) {
         Style style = component.style().merge(inherited, Style.Merge.Strategy.IF_ABSENT_ON_TARGET);
-        MenuImage image = parsed.images().get(component.font());
-        if (image != null) {
-            glyphs.add(
-                    new MeasuredGlyph(
-                            image.component()
-                                    .colorIfAbsent(NamedTextColor.WHITE)
-                                    .decoration(TextDecoration.BOLD, false)
-                                    .decoration(TextDecoration.ITALIC, false),
-                            (float) image.advance()));
-            return;
-        }
-        if (component instanceof TextComponent text) {
-            for (int codepoint : text.content().codePoints().toArray()) {
-                String raw = new String(Character.toChars(codepoint));
-                String value;
-                if (Character.isISOControl(codepoint)) {
-                    value = " ";
-                } else if (size == 8) {
-                    value = raw;
-                } else {
-                    value = TitleFont.normalize(raw);
-                }
-                boolean weight = style.decoration(TextDecoration.BOLD) == TextDecoration.State.TRUE;
-                float advance =
-                        size == 8
-                                ? LabelMetrics.width(value, font, weight)
-                                : (float)
-                                        (TitleFont.width(value, size)
-                                                + (weight ? value.length() : 0));
-                glyphs.add(new MeasuredGlyph(Component.text(value).style(style), advance));
+        if (!parsed.images().isEmpty()) {
+            MenuImage image = parsed.images().get(component.font());
+            if (image != null) {
+                glyphs.add(
+                        new MeasuredGlyph(
+                                image.component()
+                                        .colorIfAbsent(NamedTextColor.WHITE)
+                                        .decoration(TextDecoration.BOLD, false)
+                                        .decoration(TextDecoration.ITALIC, false),
+                                (float) image.advance()));
+                return;
             }
         }
-        for (Component child : component.children()) {
-            visit(parsed, glyphs, child, style, font, size);
+        if (component instanceof TextComponent text) {
+            String content = text.content();
+            boolean weight = style.decoration(TextDecoration.BOLD) == TextDecoration.State.TRUE;
+            for (int i = 0; i < content.length(); ) {
+                int codepoint = content.codePointAt(i);
+                int chars = Character.charCount(codepoint);
+                String value;
+                float advance;
+                if (Character.isISOControl(codepoint)) {
+                    value = " ";
+                    advance =
+                            size == 8
+                                    ? LabelMetrics.width(' ', font, weight)
+                                    : (float) (TitleFont.width(" ", size) + (weight ? 1 : 0));
+                } else if (size == 8) {
+                    value = content.substring(i, i + chars);
+                    advance = LabelMetrics.width(codepoint, font, weight);
+                } else {
+                    value = TitleFont.normalize(content.substring(i, i + chars));
+                    advance =
+                            (float) (TitleFont.width(value, size) + (weight ? value.length() : 0));
+                }
+                glyphs.add(new MeasuredGlyph(Component.text(value).style(style), advance));
+                i += chars;
+            }
+        }
+        List<Component> children = component.children();
+        for (int i = 0; i < children.size(); i++) {
+            visit(parsed, glyphs, children.get(i), style, font, size);
         }
     }
 

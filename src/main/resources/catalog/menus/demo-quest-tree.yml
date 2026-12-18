@@ -1,0 +1,1118 @@
+MenuType: dialog
+# 可上下滑动的任务树示例：/dmenu open demo-quest-tree
+# 画布高 44 行（396px），超出默认视口后触发原版 Dialog 滚轮与右侧滚动条，底部保留原版“关闭”按钮。
+# 规则演示：已完成（绿）、进行中（橙）与下一步任务（蓝）显示真实图标和说明；
+# 再下一步任务（灰）统一显示问号（?），且不向玩家提示具体要做什么。
+# 点击进行中的节点（如“农业启蒙”“林木采集”）可模拟完成并实时点亮下一级节点。
+Version: 1
+Type: canvas
+DefaultPage: main
+Skin: stone
+Canvas:
+  Width: 552
+  Rows: 44
+  Background: none
+  HideFocusOutline: true
+  Footer: "关闭"
+Variables:
+  farm: [active, done]
+  wood: [active, done]
+  combat: [active, done]
+Pages:
+  main:
+    Title: "冒险任务树"
+    Elements:
+      # 顶部标题与图例说明
+      heading:
+        Position: [186, 0]
+        Width: 180
+        Text: "冒险任务树"
+        FontSize: 14
+        Bold: true
+        Color: "#f0f4f8"
+      subtitle:
+        Position: [120, 2]
+        Width: 330
+        Text: "鼠标滚轮上下浏览 · 悬停查看提示 · 点击橙色节点模拟完成"
+        Color: "#9aa5b4"
+      # === 连线层（先绘制，位于圆框下方）===
+      c_1:
+        Type: sprite
+        Position: [270, 7]
+        Sprite: quest-tree-line-v
+      c_2:
+        Type: sprite
+        Position: [270, 8]
+        Sprite: quest-tree-line-v
+      c_3:
+        Type: sprite
+        Position: [270, 9]
+        Sprite: quest-tree-line-x
+      c_4:
+        Type: sprite
+        Position: [162, 9]
+        Sprite: quest-tree-line-tl
+      c_5:
+        Type: sprite
+        Position: [171, 9]
+        Sprite: quest-tree-line-h
+      c_6:
+        Type: sprite
+        Position: [180, 9]
+        Sprite: quest-tree-line-h
+      c_7:
+        Type: sprite
+        Position: [189, 9]
+        Sprite: quest-tree-line-h
+      c_8:
+        Type: sprite
+        Position: [198, 9]
+        Sprite: quest-tree-line-h
+      c_9:
+        Type: sprite
+        Position: [207, 9]
+        Sprite: quest-tree-line-h
+      c_10:
+        Type: sprite
+        Position: [216, 9]
+        Sprite: quest-tree-line-h
+      c_11:
+        Type: sprite
+        Position: [225, 9]
+        Sprite: quest-tree-line-h
+      c_12:
+        Type: sprite
+        Position: [234, 9]
+        Sprite: quest-tree-line-h
+      c_13:
+        Type: sprite
+        Position: [243, 9]
+        Sprite: quest-tree-line-h
+      c_14:
+        Type: sprite
+        Position: [252, 9]
+        Sprite: quest-tree-line-h
+      c_15:
+        Type: sprite
+        Position: [261, 9]
+        Sprite: quest-tree-line-h
+      c_16:
+        Type: sprite
+        Position: [279, 9]
+        Sprite: quest-tree-line-h
+      c_17:
+        Type: sprite
+        Position: [288, 9]
+        Sprite: quest-tree-line-h
+      c_18:
+        Type: sprite
+        Position: [297, 9]
+        Sprite: quest-tree-line-h
+      c_19:
+        Type: sprite
+        Position: [306, 9]
+        Sprite: quest-tree-line-h
+      c_20:
+        Type: sprite
+        Position: [315, 9]
+        Sprite: quest-tree-line-h
+      c_21:
+        Type: sprite
+        Position: [324, 9]
+        Sprite: quest-tree-line-h
+      c_22:
+        Type: sprite
+        Position: [333, 9]
+        Sprite: quest-tree-line-h
+      c_23:
+        Type: sprite
+        Position: [342, 9]
+        Sprite: quest-tree-line-h
+      c_24:
+        Type: sprite
+        Position: [351, 9]
+        Sprite: quest-tree-line-h
+      c_25:
+        Type: sprite
+        Position: [360, 9]
+        Sprite: quest-tree-line-h
+      c_26:
+        Type: sprite
+        Position: [369, 9]
+        Sprite: quest-tree-line-h
+      c_27:
+        Type: sprite
+        Position: [378, 9]
+        Sprite: quest-tree-line-tr
+      c_28:
+        Type: sprite
+        Position: [162, 10]
+        Sprite: quest-tree-line-v
+      c_29:
+        Type: sprite
+        Position: [162, 11]
+        Sprite: quest-tree-line-v
+      c_30:
+        Type: sprite
+        Position: [270, 10]
+        Sprite: quest-tree-line-v
+      c_31:
+        Type: sprite
+        Position: [270, 11]
+        Sprite: quest-tree-line-v
+      c_32:
+        Type: sprite
+        Position: [378, 10]
+        Sprite: quest-tree-line-v
+      c_33:
+        Type: sprite
+        Position: [378, 11]
+        Sprite: quest-tree-line-v
+      c_34:
+        Type: sprite
+        Position: [162, 15]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-v
+      c_35:
+        Type: sprite
+        Position: [162, 16]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-v
+      c_36:
+        Type: sprite
+        Position: [162, 17]
+        Sprite: quest-tree-dim-tu
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-tu
+      c_37:
+        Type: sprite
+        Position: [108, 17]
+        Sprite: quest-tree-dim-tl
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-tl
+      c_38:
+        Type: sprite
+        Position: [117, 17]
+        Sprite: quest-tree-dim-h
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-h
+      c_39:
+        Type: sprite
+        Position: [126, 17]
+        Sprite: quest-tree-dim-h
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-h
+      c_40:
+        Type: sprite
+        Position: [135, 17]
+        Sprite: quest-tree-dim-h
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-h
+      c_41:
+        Type: sprite
+        Position: [144, 17]
+        Sprite: quest-tree-dim-h
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-h
+      c_42:
+        Type: sprite
+        Position: [153, 17]
+        Sprite: quest-tree-dim-h
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-h
+      c_43:
+        Type: sprite
+        Position: [171, 17]
+        Sprite: quest-tree-dim-h
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-h
+      c_44:
+        Type: sprite
+        Position: [180, 17]
+        Sprite: quest-tree-dim-h
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-h
+      c_45:
+        Type: sprite
+        Position: [189, 17]
+        Sprite: quest-tree-dim-h
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-h
+      c_46:
+        Type: sprite
+        Position: [198, 17]
+        Sprite: quest-tree-dim-tr
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-tr
+      c_47:
+        Type: sprite
+        Position: [108, 18]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-v
+      c_48:
+        Type: sprite
+        Position: [198, 18]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-v
+      c_49:
+        Type: sprite
+        Position: [108, 19]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-v
+      c_50:
+        Type: sprite
+        Position: [198, 19]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "wood=done"
+            Sprite: quest-tree-line-v
+      c_51:
+        Type: sprite
+        Position: [270, 15]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_52:
+        Type: sprite
+        Position: [270, 16]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_53:
+        Type: sprite
+        Position: [270, 17]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_54:
+        Type: sprite
+        Position: [270, 18]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_55:
+        Type: sprite
+        Position: [270, 19]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_56:
+        Type: sprite
+        Position: [270, 23]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_57:
+        Type: sprite
+        Position: [270, 24]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_58:
+        Type: sprite
+        Position: [270, 25]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_59:
+        Type: sprite
+        Position: [270, 26]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_60:
+        Type: sprite
+        Position: [270, 27]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "farm=done"
+            Sprite: quest-tree-line-v
+      c_61:
+        Type: sprite
+        Position: [378, 15]
+        Sprite: quest-tree-line-v
+      c_62:
+        Type: sprite
+        Position: [378, 16]
+        Sprite: quest-tree-line-v
+      c_63:
+        Type: sprite
+        Position: [378, 17]
+        Sprite: quest-tree-line-tu
+      c_64:
+        Type: sprite
+        Position: [342, 17]
+        Sprite: quest-tree-line-tl
+      c_65:
+        Type: sprite
+        Position: [351, 17]
+        Sprite: quest-tree-line-h
+      c_66:
+        Type: sprite
+        Position: [360, 17]
+        Sprite: quest-tree-line-h
+      c_67:
+        Type: sprite
+        Position: [369, 17]
+        Sprite: quest-tree-line-h
+      c_68:
+        Type: sprite
+        Position: [387, 17]
+        Sprite: quest-tree-line-h
+      c_69:
+        Type: sprite
+        Position: [396, 17]
+        Sprite: quest-tree-line-h
+      c_70:
+        Type: sprite
+        Position: [405, 17]
+        Sprite: quest-tree-line-h
+      c_71:
+        Type: sprite
+        Position: [414, 17]
+        Sprite: quest-tree-line-h
+      c_72:
+        Type: sprite
+        Position: [423, 17]
+        Sprite: quest-tree-line-h
+      c_73:
+        Type: sprite
+        Position: [432, 17]
+        Sprite: quest-tree-line-tr
+      c_74:
+        Type: sprite
+        Position: [342, 18]
+        Sprite: quest-tree-line-v
+      c_75:
+        Type: sprite
+        Position: [432, 18]
+        Sprite: quest-tree-line-v
+      c_76:
+        Type: sprite
+        Position: [342, 19]
+        Sprite: quest-tree-line-v
+      c_77:
+        Type: sprite
+        Position: [432, 19]
+        Sprite: quest-tree-line-v
+      c_78:
+        Type: sprite
+        Position: [108, 23]
+        Sprite: quest-tree-dim-v
+      c_79:
+        Type: sprite
+        Position: [342, 23]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "combat=done"
+            Sprite: quest-tree-line-v
+      c_80:
+        Type: sprite
+        Position: [432, 23]
+        Sprite: quest-tree-dim-v
+      c_81:
+        Type: sprite
+        Position: [108, 24]
+        Sprite: quest-tree-dim-v
+      c_82:
+        Type: sprite
+        Position: [342, 24]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "combat=done"
+            Sprite: quest-tree-line-v
+      c_83:
+        Type: sprite
+        Position: [432, 24]
+        Sprite: quest-tree-dim-v
+      c_84:
+        Type: sprite
+        Position: [108, 25]
+        Sprite: quest-tree-dim-v
+      c_85:
+        Type: sprite
+        Position: [342, 25]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "combat=done"
+            Sprite: quest-tree-line-v
+      c_86:
+        Type: sprite
+        Position: [432, 25]
+        Sprite: quest-tree-dim-v
+      c_87:
+        Type: sprite
+        Position: [108, 26]
+        Sprite: quest-tree-dim-v
+      c_88:
+        Type: sprite
+        Position: [342, 26]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "combat=done"
+            Sprite: quest-tree-line-v
+      c_89:
+        Type: sprite
+        Position: [432, 26]
+        Sprite: quest-tree-dim-v
+      c_90:
+        Type: sprite
+        Position: [108, 27]
+        Sprite: quest-tree-dim-v
+      c_91:
+        Type: sprite
+        Position: [342, 27]
+        Sprite: quest-tree-dim-v
+        Cases:
+          - When: "combat=done"
+            Sprite: quest-tree-line-v
+      c_92:
+        Type: sprite
+        Position: [432, 27]
+        Sprite: quest-tree-dim-v
+      c_93:
+        Type: sprite
+        Position: [108, 31]
+        Sprite: quest-tree-dim-v
+      c_94:
+        Type: sprite
+        Position: [270, 31]
+        Sprite: quest-tree-dim-v
+      c_95:
+        Type: sprite
+        Position: [432, 31]
+        Sprite: quest-tree-dim-v
+      c_96:
+        Type: sprite
+        Position: [108, 32]
+        Sprite: quest-tree-dim-v
+      c_97:
+        Type: sprite
+        Position: [270, 32]
+        Sprite: quest-tree-dim-v
+      c_98:
+        Type: sprite
+        Position: [432, 32]
+        Sprite: quest-tree-dim-v
+      c_99:
+        Type: sprite
+        Position: [108, 33]
+        Sprite: quest-tree-dim-v
+      c_100:
+        Type: sprite
+        Position: [270, 33]
+        Sprite: quest-tree-dim-v
+      c_101:
+        Type: sprite
+        Position: [432, 33]
+        Sprite: quest-tree-dim-v
+      c_102:
+        Type: sprite
+        Position: [108, 34]
+        Sprite: quest-tree-dim-bl
+      c_103:
+        Type: sprite
+        Position: [117, 34]
+        Sprite: quest-tree-dim-h
+      c_104:
+        Type: sprite
+        Position: [126, 34]
+        Sprite: quest-tree-dim-h
+      c_105:
+        Type: sprite
+        Position: [135, 34]
+        Sprite: quest-tree-dim-h
+      c_106:
+        Type: sprite
+        Position: [144, 34]
+        Sprite: quest-tree-dim-h
+      c_107:
+        Type: sprite
+        Position: [153, 34]
+        Sprite: quest-tree-dim-h
+      c_108:
+        Type: sprite
+        Position: [162, 34]
+        Sprite: quest-tree-dim-h
+      c_109:
+        Type: sprite
+        Position: [171, 34]
+        Sprite: quest-tree-dim-h
+      c_110:
+        Type: sprite
+        Position: [180, 34]
+        Sprite: quest-tree-dim-h
+      c_111:
+        Type: sprite
+        Position: [189, 34]
+        Sprite: quest-tree-dim-h
+      c_112:
+        Type: sprite
+        Position: [198, 34]
+        Sprite: quest-tree-dim-h
+      c_113:
+        Type: sprite
+        Position: [207, 34]
+        Sprite: quest-tree-dim-h
+      c_114:
+        Type: sprite
+        Position: [216, 34]
+        Sprite: quest-tree-dim-h
+      c_115:
+        Type: sprite
+        Position: [225, 34]
+        Sprite: quest-tree-dim-h
+      c_116:
+        Type: sprite
+        Position: [234, 34]
+        Sprite: quest-tree-dim-h
+      c_117:
+        Type: sprite
+        Position: [243, 34]
+        Sprite: quest-tree-dim-h
+      c_118:
+        Type: sprite
+        Position: [252, 34]
+        Sprite: quest-tree-dim-h
+      c_119:
+        Type: sprite
+        Position: [261, 34]
+        Sprite: quest-tree-dim-h
+      c_120:
+        Type: sprite
+        Position: [270, 34]
+        Sprite: quest-tree-dim-x
+      c_121:
+        Type: sprite
+        Position: [279, 34]
+        Sprite: quest-tree-dim-h
+      c_122:
+        Type: sprite
+        Position: [288, 34]
+        Sprite: quest-tree-dim-h
+      c_123:
+        Type: sprite
+        Position: [297, 34]
+        Sprite: quest-tree-dim-h
+      c_124:
+        Type: sprite
+        Position: [306, 34]
+        Sprite: quest-tree-dim-h
+      c_125:
+        Type: sprite
+        Position: [315, 34]
+        Sprite: quest-tree-dim-h
+      c_126:
+        Type: sprite
+        Position: [324, 34]
+        Sprite: quest-tree-dim-h
+      c_127:
+        Type: sprite
+        Position: [333, 34]
+        Sprite: quest-tree-dim-h
+      c_128:
+        Type: sprite
+        Position: [342, 34]
+        Sprite: quest-tree-dim-h
+      c_129:
+        Type: sprite
+        Position: [351, 34]
+        Sprite: quest-tree-dim-h
+      c_130:
+        Type: sprite
+        Position: [360, 34]
+        Sprite: quest-tree-dim-h
+      c_131:
+        Type: sprite
+        Position: [369, 34]
+        Sprite: quest-tree-dim-h
+      c_132:
+        Type: sprite
+        Position: [378, 34]
+        Sprite: quest-tree-dim-h
+      c_133:
+        Type: sprite
+        Position: [387, 34]
+        Sprite: quest-tree-dim-h
+      c_134:
+        Type: sprite
+        Position: [396, 34]
+        Sprite: quest-tree-dim-h
+      c_135:
+        Type: sprite
+        Position: [405, 34]
+        Sprite: quest-tree-dim-h
+      c_136:
+        Type: sprite
+        Position: [414, 34]
+        Sprite: quest-tree-dim-h
+      c_137:
+        Type: sprite
+        Position: [423, 34]
+        Sprite: quest-tree-dim-h
+      c_138:
+        Type: sprite
+        Position: [432, 34]
+        Sprite: quest-tree-dim-br
+      c_139:
+        Type: sprite
+        Position: [270, 35]
+        Sprite: quest-tree-dim-v
+      c_140:
+        Type: sprite
+        Position: [270, 36]
+        Sprite: quest-tree-dim-v
+      # === 节点层（27×27 圆框 + 16×16 居中图标 + 原版悬停提示）===
+      n_origin_bg:
+        Type: sprite
+        Position: [261, 4]
+        Sprite: quest-tree-completed
+        Tooltip:
+          - "<green><bold>营地启程</bold></green>"
+          - "<gray>认识向导并熟悉基础生存</gray>"
+          - "<green>已完成</green>"
+      n_origin_ic:
+        Type: sprite
+        Position: [266, 4]
+        Sprite: quest-tree-icon-oak_sapling
+        Tooltip:
+          - "<green><bold>营地启程</bold></green>"
+          - "<gray>认识向导并熟悉基础生存</gray>"
+          - "<green>已完成</green>"
+      n_wood_a_bg:
+        Type: sprite
+        Position: [153, 12]
+        Sprite: quest-tree-active
+        VisibleWhen: "wood=active"
+        Tooltip:
+          - "<gold><bold>林木采集</bold></gold>"
+          - "<gray>砍伐橡木原木 (6/12)</gray>"
+          - "<yellow>进行中 · 点击模拟完成</yellow>"
+        Actions:
+          - "set: wood=done"
+          - "tell: 已模拟完成【林木采集】，解锁后续分支！"
+          - "refresh"
+      n_wood_a_ic:
+        Type: sprite
+        Position: [158, 12]
+        Sprite: quest-tree-icon-oak_log
+        VisibleWhen: "wood=active"
+        Tooltip:
+          - "<gold><bold>林木采集</bold></gold>"
+          - "<gray>砍伐橡木原木 (6/12)</gray>"
+          - "<yellow>进行中 · 点击模拟完成</yellow>"
+        Actions:
+          - "set: wood=done"
+          - "tell: 已模拟完成【林木采集】，解锁后续分支！"
+          - "refresh"
+      n_wood_d_bg:
+        Type: sprite
+        Position: [153, 12]
+        Sprite: quest-tree-completed
+        VisibleWhen: "wood=done"
+        Tooltip:
+          - "<green><bold>林木采集</bold></green>"
+          - "<gray>砍伐橡木原木 (12/12)</gray>"
+          - "<green>已完成 · 点击重置演示</green>"
+        Actions:
+          - "set: wood=active"
+          - "refresh"
+      n_wood_d_ic:
+        Type: sprite
+        Position: [158, 12]
+        Sprite: quest-tree-icon-oak_log
+        VisibleWhen: "wood=done"
+        Tooltip:
+          - "<green><bold>林木采集</bold></green>"
+          - "<gray>砍伐橡木原木 (12/12)</gray>"
+          - "<green>已完成 · 点击重置演示</green>"
+        Actions:
+          - "set: wood=active"
+          - "refresh"
+      n_farm_a_bg:
+        Type: sprite
+        Position: [261, 12]
+        Sprite: quest-tree-active
+        VisibleWhen: "farm=active"
+        Tooltip:
+          - "<gold><bold>农业启蒙</bold></gold>"
+          - "<gray>种地与收获小麦 (8/16)</gray>"
+          - "<yellow>进行中 · 点击模拟完成</yellow>"
+        Actions:
+          - "set: farm=done"
+          - "tell: 已模拟完成【农业启蒙】，下一步任务已解锁！"
+          - "refresh"
+      n_farm_a_ic:
+        Type: sprite
+        Position: [266, 12]
+        Sprite: quest-tree-icon-wheat
+        VisibleWhen: "farm=active"
+        Tooltip:
+          - "<gold><bold>农业启蒙</bold></gold>"
+          - "<gray>种地与收获小麦 (8/16)</gray>"
+          - "<yellow>进行中 · 点击模拟完成</yellow>"
+        Actions:
+          - "set: farm=done"
+          - "tell: 已模拟完成【农业启蒙】，下一步任务已解锁！"
+          - "refresh"
+      n_farm_d_bg:
+        Type: sprite
+        Position: [261, 12]
+        Sprite: quest-tree-completed
+        VisibleWhen: "farm=done"
+        Tooltip:
+          - "<green><bold>农业启蒙</bold></green>"
+          - "<gray>种地与收获小麦 (16/16)</gray>"
+          - "<green>已完成 · 点击重置演示</green>"
+        Actions:
+          - "set: farm=active"
+          - "refresh"
+      n_farm_d_ic:
+        Type: sprite
+        Position: [266, 12]
+        Sprite: quest-tree-icon-wheat
+        VisibleWhen: "farm=done"
+        Tooltip:
+          - "<green><bold>农业启蒙</bold></green>"
+          - "<gray>种地与收获小麦 (16/16)</gray>"
+          - "<green>已完成 · 点击重置演示</green>"
+        Actions:
+          - "set: farm=active"
+          - "refresh"
+      n_coal_bg:
+        Type: sprite
+        Position: [369, 12]
+        Sprite: quest-tree-completed
+        Tooltip:
+          - "<green><bold>矿脉初探</bold></green>"
+          - "<gray>下矿采集第一批煤炭</gray>"
+          - "<green>已完成</green>"
+      n_coal_ic:
+        Type: sprite
+        Position: [374, 12]
+        Sprite: quest-tree-icon-coal
+        Tooltip:
+          - "<green><bold>矿脉初探</bold></green>"
+          - "<gray>下矿采集第一批煤炭</gray>"
+          - "<green>已完成</green>"
+      n_bricks_n_bg:
+        Type: sprite
+        Position: [99, 20]
+        Sprite: quest-tree-available
+        VisibleWhen: "wood=active"
+        Tooltip:
+          - "<aqua><bold>砖瓦工坊</bold></aqua>"
+          - "<gray>烧制红砖并搭起工坊地基</gray>"
+          - "<aqua>下一步任务 · 完成【林木采集】后开启</aqua>"
+      n_bricks_n_ic:
+        Type: sprite
+        Position: [104, 20]
+        Sprite: quest-tree-icon-bricks
+        VisibleWhen: "wood=active"
+        Tooltip:
+          - "<aqua><bold>砖瓦工坊</bold></aqua>"
+          - "<gray>烧制红砖并搭起工坊地基</gray>"
+          - "<aqua>下一步任务 · 完成【林木采集】后开启</aqua>"
+      n_bricks_a_bg:
+        Type: sprite
+        Position: [99, 20]
+        Sprite: quest-tree-active
+        VisibleWhen: "wood=done"
+        Tooltip:
+          - "<gold><bold>砖瓦工坊</bold></gold>"
+          - "<gray>烧制红砖并搭起工坊地基 (0/16)</gray>"
+          - "<yellow>进行中</yellow>"
+      n_bricks_a_ic:
+        Type: sprite
+        Position: [104, 20]
+        Sprite: quest-tree-icon-bricks
+        VisibleWhen: "wood=done"
+        Tooltip:
+          - "<gold><bold>砖瓦工坊</bold></gold>"
+          - "<gray>烧制红砖并搭起工坊地基 (0/16)</gray>"
+          - "<yellow>进行中</yellow>"
+      n_cobble_bg:
+        Type: sprite
+        Position: [189, 20]
+        Sprite: quest-tree-available
+        Tooltip:
+          - "<aqua><bold>采石备料</bold></aqua>"
+          - "<gray>收集圆石用于修筑营地围墙</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_cobble_ic:
+        Type: sprite
+        Position: [194, 20]
+        Sprite: quest-tree-icon-cobblestone
+        Tooltip:
+          - "<aqua><bold>采石备料</bold></aqua>"
+          - "<gray>收集圆石用于修筑营地围墙</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_bread_n_bg:
+        Type: sprite
+        Position: [261, 20]
+        Sprite: quest-tree-available
+        VisibleWhen: "farm=active"
+        Tooltip:
+          - "<aqua><bold>烘焙面点</bold></aqua>"
+          - "<gray>用小麦制作 8 个面包</gray>"
+          - "<aqua>下一步任务 · 完成【农业启蒙】后开启</aqua>"
+      n_bread_n_ic:
+        Type: sprite
+        Position: [266, 20]
+        Sprite: quest-tree-icon-bread
+        VisibleWhen: "farm=active"
+        Tooltip:
+          - "<aqua><bold>烘焙面点</bold></aqua>"
+          - "<gray>用小麦制作 8 个面包</gray>"
+          - "<aqua>下一步任务 · 完成【农业启蒙】后开启</aqua>"
+      n_bread_a_bg:
+        Type: sprite
+        Position: [261, 20]
+        Sprite: quest-tree-active
+        VisibleWhen: "farm=done"
+        Tooltip:
+          - "<gold><bold>烘焙面点</bold></gold>"
+          - "<gray>用小麦制作 8 个面包 (0/8)</gray>"
+          - "<yellow>进行中</yellow>"
+      n_bread_a_ic:
+        Type: sprite
+        Position: [266, 20]
+        Sprite: quest-tree-icon-bread
+        VisibleWhen: "farm=done"
+        Tooltip:
+          - "<gold><bold>烘焙面点</bold></gold>"
+          - "<gray>用小麦制作 8 个面包 (0/8)</gray>"
+          - "<yellow>进行中</yellow>"
+      n_sword_a_bg:
+        Type: sprite
+        Position: [333, 20]
+        Sprite: quest-tree-active
+        VisibleWhen: "combat=active"
+        Tooltip:
+          - "<gold><bold>铁刃试锋</bold></gold>"
+          - "<gray>锻造铁剑并击败 5 只怪物 (3/5)</gray>"
+          - "<yellow>进行中 · 点击模拟完成</yellow>"
+        Actions:
+          - "set: combat=done"
+          - "tell: 已模拟完成【铁刃试锋】！"
+          - "refresh"
+      n_sword_a_ic:
+        Type: sprite
+        Position: [338, 20]
+        Sprite: quest-tree-icon-iron_sword
+        VisibleWhen: "combat=active"
+        Tooltip:
+          - "<gold><bold>铁刃试锋</bold></gold>"
+          - "<gray>锻造铁剑并击败 5 只怪物 (3/5)</gray>"
+          - "<yellow>进行中 · 点击模拟完成</yellow>"
+        Actions:
+          - "set: combat=done"
+          - "tell: 已模拟完成【铁刃试锋】！"
+          - "refresh"
+      n_sword_d_bg:
+        Type: sprite
+        Position: [333, 20]
+        Sprite: quest-tree-completed
+        VisibleWhen: "combat=done"
+        Tooltip:
+          - "<green><bold>铁刃试锋</bold></green>"
+          - "<gray>锻造铁剑并击败 5 只怪物 (5/5)</gray>"
+          - "<green>已完成 · 点击重置演示</green>"
+        Actions:
+          - "set: combat=active"
+          - "refresh"
+      n_sword_d_ic:
+        Type: sprite
+        Position: [338, 20]
+        Sprite: quest-tree-icon-iron_sword
+        VisibleWhen: "combat=done"
+        Tooltip:
+          - "<green><bold>铁刃试锋</bold></green>"
+          - "<gray>锻造铁剑并击败 5 只怪物 (5/5)</gray>"
+          - "<green>已完成 · 点击重置演示</green>"
+        Actions:
+          - "set: combat=active"
+          - "refresh"
+      n_iron_bg:
+        Type: sprite
+        Position: [423, 20]
+        Sprite: quest-tree-available
+        Tooltip:
+          - "<aqua><bold>熔炉初燃</bold></aqua>"
+          - "<gray>熔炼 16 块铁锭补给铁匠铺</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_iron_ic:
+        Type: sprite
+        Position: [428, 20]
+        Sprite: quest-tree-icon-iron_ingot
+        Tooltip:
+          - "<aqua><bold>熔炉初燃</bold></aqua>"
+          - "<gray>熔炼 16 块铁锭补给铁匠铺</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_t4_left_lock_bg:
+        Type: sprite
+        Position: [99, 28]
+        Sprite: quest-tree-locked
+        VisibleWhen: "wood=active"
+        Tooltip:
+          - "<gray><bold>???</bold></gray>"
+          - "<dark_gray>完成前置任务后解锁</dark_gray>"
+      n_t4_left_lock_ic:
+        Type: sprite
+        Position: [104, 28]
+        Sprite: quest-tree-icon-question
+        VisibleWhen: "wood=active"
+        Tooltip:
+          - "<gray><bold>???</bold></gray>"
+          - "<dark_gray>完成前置任务后解锁</dark_gray>"
+      n_t4_left_open_bg:
+        Type: sprite
+        Position: [99, 28]
+        Sprite: quest-tree-available
+        VisibleWhen: "wood=done"
+        Tooltip:
+          - "<aqua><bold>远行指南</bold></aqua>"
+          - "<gray>制作指南针并勘察周边遗迹</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_t4_left_open_ic:
+        Type: sprite
+        Position: [104, 28]
+        Sprite: quest-tree-icon-compass
+        VisibleWhen: "wood=done"
+        Tooltip:
+          - "<aqua><bold>远行指南</bold></aqua>"
+          - "<gray>制作指南针并勘察周边遗迹</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_t4_mid_lock_bg:
+        Type: sprite
+        Position: [261, 28]
+        Sprite: quest-tree-locked
+        VisibleWhen: "farm=active"
+        Tooltip:
+          - "<gray><bold>???</bold></gray>"
+          - "<dark_gray>完成前置任务后解锁</dark_gray>"
+      n_t4_mid_lock_ic:
+        Type: sprite
+        Position: [266, 28]
+        Sprite: quest-tree-icon-question
+        VisibleWhen: "farm=active"
+        Tooltip:
+          - "<gray><bold>???</bold></gray>"
+          - "<dark_gray>完成前置任务后解锁</dark_gray>"
+      n_t4_mid_open_bg:
+        Type: sprite
+        Position: [261, 28]
+        Sprite: quest-tree-available
+        VisibleWhen: "farm=done"
+        Tooltip:
+          - "<aqua><bold>河畔垂钓</bold></aqua>"
+          - "<gray>在营地河畔钓起 5 条鲜鱼</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_t4_mid_open_ic:
+        Type: sprite
+        Position: [266, 28]
+        Sprite: quest-tree-icon-fishing_rod
+        VisibleWhen: "farm=done"
+        Tooltip:
+          - "<aqua><bold>河畔垂钓</bold></aqua>"
+          - "<gray>在营地河畔钓起 5 条鲜鱼</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_t4_r1_n_bg:
+        Type: sprite
+        Position: [333, 28]
+        Sprite: quest-tree-available
+        VisibleWhen: "combat=active"
+        Tooltip:
+          - "<aqua><bold>精铁重甲</bold></aqua>"
+          - "<gray>打造护甲应对更强敌人</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_t4_r1_n_ic:
+        Type: sprite
+        Position: [338, 28]
+        Sprite: quest-tree-icon-diamond_chestplate
+        VisibleWhen: "combat=active"
+        Tooltip:
+          - "<aqua><bold>精铁重甲</bold></aqua>"
+          - "<gray>打造护甲应对更强敌人</gray>"
+          - "<aqua>下一步任务</aqua>"
+      n_t4_r1_a_bg:
+        Type: sprite
+        Position: [333, 28]
+        Sprite: quest-tree-active
+        VisibleWhen: "combat=done"
+        Tooltip:
+          - "<gold><bold>精铁重甲</bold></gold>"
+          - "<gray>打造护甲应对更强敌人 (0/1)</gray>"
+          - "<yellow>进行中</yellow>"
+      n_t4_r1_a_ic:
+        Type: sprite
+        Position: [338, 28]
+        Sprite: quest-tree-icon-diamond_chestplate
+        VisibleWhen: "combat=done"
+        Tooltip:
+          - "<gold><bold>精铁重甲</bold></gold>"
+          - "<gray>打造护甲应对更强敌人 (0/1)</gray>"
+          - "<yellow>进行中</yellow>"
+      n_t4_r2_lock_bg:
+        Type: sprite
+        Position: [423, 28]
+        Sprite: quest-tree-locked
+        Tooltip:
+          - "<gray><bold>???</bold></gray>"
+          - "<dark_gray>完成前置任务后解锁</dark_gray>"
+      n_t4_r2_lock_ic:
+        Type: sprite
+        Position: [428, 28]
+        Sprite: quest-tree-icon-question
+        Tooltip:
+          - "<gray><bold>???</bold></gray>"
+          - "<dark_gray>完成前置任务后解锁</dark_gray>"
+      n_finale_bg:
+        Type: sprite
+        Position: [261, 37]
+        Sprite: quest-tree-locked
+        Tooltip:
+          - "<gray><bold>???</bold></gray>"
+          - "<dark_gray>完成前方分支任务后解锁</dark_gray>"
+      n_finale_ic:
+        Type: sprite
+        Position: [266, 37]
+        Sprite: quest-tree-icon-question
+        Tooltip:
+          - "<gray><bold>???</bold></gray>"
+          - "<dark_gray>完成前方分支任务后解锁</dark_gray>"
+      footer_hint:
+        Position: [180, 42]
+        Width: 210
+        Text: "已到底部 · 点击下方按钮或按 ESC 关闭"
+        Color: "#6e7681"

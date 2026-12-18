@@ -55,11 +55,16 @@ public final class FullscreenMenus implements Listener, CommandExecutor, AutoClo
 
     public void request(Player player) {
         if (!player.hasPermission("playersettings.use")) return;
-        if (!Bukkit.getMinecraftVersion().equals("26.3")) {
-            player.sendMessage("全屏菜单当前支持 Paper 26.3。");
+        if (!online.toraka.dialogmenu.SupportedVersions.supportsFullscreen(
+                Bukkit.getMinecraftVersion())) {
+            player.sendMessage("全屏菜单当前支持 Paper 26.3 / 26.4。");
             return;
         }
         MenuResources.cancelOpen(player);
+        if (MenuResources.useUnifiedPackForFullscreen(MenuRuntime.fullscreenSettings())) {
+            MenuResources.openFullscreen(player, () -> open(player, true));
+            return;
+        }
         if (pack == null) {
             try {
                 pack = new CursorPack(plugin, p -> open(p, true), this::closeLocal);

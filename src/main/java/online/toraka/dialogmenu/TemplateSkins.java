@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import net.kyori.adventure.key.Key;
 
@@ -12,8 +14,13 @@ import net.kyori.adventure.key.Key;
 public final class TemplateSkins {
 
     private static final Properties questMetrics = load("/quest-skins.properties");
+    private static final Properties questTreeMetrics = load("/quest-tree-skins.properties");
     private static final Properties metrics = load("/template-skins.properties");
     private static final Key font = Key.key("dialogmenu_dialogue:ui");
+    private static final Key QUEST_FONT = Key.key("dialogmenu_dialogue:quest_ui");
+    private static final Key QUEST_TREE_UI_FONT = Key.key("dialogmenu_dialogue:quest_tree_ui");
+    private static final Key QUEST_TREE_ICON_FONT = Key.key("dialogmenu_dialogue:quest_tree_icons");
+    private static final Map<String, DialogCanvas.Skin> CACHE = buildCache();
 
     private TemplateSkins() {}
 
@@ -28,6 +35,49 @@ public final class TemplateSkins {
         return properties;
     }
 
+    private static Map<String, DialogCanvas.Skin> buildCache() {
+        Map<String, DialogCanvas.Skin> result = new HashMap<>();
+        populate(result, metrics, font, false);
+        populate(result, questMetrics, QUEST_FONT, false);
+        populate(result, questTreeMetrics, QUEST_TREE_UI_FONT, true);
+        return Map.copyOf(result);
+    }
+
+    private static void populate(
+            Map<String, DialogCanvas.Skin> target,
+            Properties source,
+            Key defaultFont,
+            boolean questTree) {
+        for (String key : source.stringPropertyNames()) {
+            if (key.startsWith("slice.")) {
+                continue;
+            }
+            String metric = source.getProperty(key);
+            List<String> raw = Kt.split(metric, ',');
+            int[] parts = new int[raw.size()];
+            for (int i = 0; i < raw.size(); i++) {
+                parts[i] = Integer.parseInt(raw.get(i));
+            }
+            List<Integer> advances = new ArrayList<>(Math.max(0, parts.length - 4));
+            for (int i = 4; i < parts.length; i++) {
+                advances.add(parts[i]);
+            }
+            Key skinFont =
+                    questTree && key.startsWith("quest-tree-icon-")
+                            ? QUEST_TREE_ICON_FONT
+                            : defaultFont;
+            target.put(
+                    key,
+                    new DialogCanvas.Skin(
+                            parts[0],
+                            parts[1],
+                            parts[2],
+                            skinFont,
+                            List.copyOf(advances),
+                            parts[3]));
+        }
+    }
+
     private static String skinId(String theme) {
         return "stone".equals(theme) ? "amethyst" : theme;
     }
@@ -37,22 +87,10 @@ public final class TemplateSkins {
     }
 
     public static DialogCanvas.Skin get(String theme, String name) {
-        boolean quest = name.startsWith("quest-");
-        String metric =
-                Kt.requireNotNull(
-                        (quest ? questMetrics : metrics).getProperty(skinId(theme) + "." + name),
-                        () -> "未知贴图 " + theme + "." + name);
-        List<Integer> parts = new ArrayList<>();
-        for (String part : Kt.split(metric, ',')) {
-            parts.add(Integer.parseInt(part));
-        }
-        return new DialogCanvas.Skin(
-                parts.get(0),
-                parts.get(1),
-                parts.get(2),
-                quest ? Key.key("dialogmenu_dialogue:quest_ui") : font,
-                new ArrayList<>(parts.subList(Math.min(4, parts.size()), parts.size())),
-                parts.get(3));
+        String key = name.startsWith("quest-tree-") ? name : skinId(theme) + "." + name;
+        DialogCanvas.Skin skin = CACHE.get(key);
+        Kt.requireNotNull(skin, () -> "未知贴图 " + theme + "." + name);
+        return skin;
     }
 
     /** Button looks compiled with edge and fill slices, so they can take any width. */
@@ -98,6 +136,6 @@ public final class TemplateSkins {
         }
         Kt.require(remaining == 0, () -> "贴图 " + theme + "." + name + " 拼不出宽度 " + width);
         slices.add(right);
-        return skin.withSlices(width, slices);
+        return skin.withSlices(width, List.copyOf(slices));
     }
 }

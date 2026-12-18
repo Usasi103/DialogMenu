@@ -26,6 +26,8 @@ import org.bukkit.plugin.Plugin;
 public final class MenuImages {
 
     private static final Map<MenuImageRequest, MenuImage> CACHE = new HashMap<>();
+    private static final Map<java.util.Locale, RichMenuText> RICH_TEXT_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
     private static final Set<String> WARNINGS = new LinkedHashSet<>();
 
     private MenuImages() {}
@@ -38,12 +40,20 @@ public final class MenuImages {
 
     public static void reset() {
         CACHE.clear();
+        RICH_TEXT_CACHE.clear();
         WARNINGS.clear();
     }
 
     public static RichMenuText text(Player player) {
-        return new RichMenuText(
-                MenuRuntime.translations(), player.locale(), MenuImages::resolve, MenuImages::warn);
+        java.util.Locale locale = player.locale();
+        return RICH_TEXT_CACHE.computeIfAbsent(
+                locale,
+                key ->
+                        new RichMenuText(
+                                MenuRuntime.translations(),
+                                key,
+                                MenuImages::resolve,
+                                MenuImages::warn));
     }
 
     public static MenuImage resolve(MenuImageRequest request) {

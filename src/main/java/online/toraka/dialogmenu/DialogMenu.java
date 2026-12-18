@@ -94,7 +94,12 @@ public final class DialogMenu extends JavaPlugin {
         manager.registerEvents(new DialogCamera(), this);
         Events.listenOptional(
                 "net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent",
-                event -> Tasks.run(() -> ItemSources.changed()));
+                event ->
+                        Tasks.run(
+                                () -> {
+                                    MenuImages.reset();
+                                    ItemSources.changed();
+                                }));
         Events.listenOptional(
                 "dev.lone.itemsadder.api.Events.ItemsAdderLoadDataEvent",
                 event -> Tasks.run(() -> MenuImages.itemsAdderReloaded()));
@@ -118,10 +123,10 @@ public final class DialogMenu extends JavaPlugin {
                             PermissionDefault.OP));
         }
         MenuRuntime.initialize(startup);
-        if (getServer().getMinecraftVersion().equals("26.3")) {
+        if (SupportedVersions.supportsFullscreen(getServer().getMinecraftVersion())) {
             fullscreen = new online.toraka.dialogmenu.fullscreen.FullscreenMenus(this);
         } else {
-            MenuLog.warning("全屏菜单需要 Paper 26.3；当前仅启用 Dialog 菜单。");
+            MenuLog.warning("全屏菜单需要 Paper 26.3 或 26.4；当前仅启用 Dialog 菜单。");
         }
         MenuResources.initializeResources(getDataFolder());
         Tasks.later(1L, () -> ItemSources.changed());

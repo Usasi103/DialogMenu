@@ -7,7 +7,7 @@
 # 构建
 
 - 源码为纯 Java（`src/main/java`、JUnit 5 测试在 `src/test/java`），不使用 Kotlin 或 TabooLib；共享库 Keystone 放在 `libs/`，打包时重定位到 `online.toraka.dialogmenu.libs.keystone`，ItemBridge 重定位到 `online.toraka.dialogmenu.library.itembridge`。
-- 以 Paper 26.3 API/NMS 编译与验证，paperweight 开发包为 26.3.build.142-beta；全屏包从官方 26.3 客户端生成（fullscreenClientJar 属性），不读取私有包；Gradle 命令加 `--no-daemon`，先 `formatSources` 再 `build`。稳定发布版本不使用 `SNAPSHOT` 或 GitHub Pre-release 标记。
+- 以 Paper 26.4 API/NMS 编译（paperweight 开发包 `26.4.build.71-alpha`），全部所用 NMS 包/实体签名与 Paper 26.3 二进制兼容；全屏包从官方 26.3 与 26.4 客户端生成（`fullscreenClientJar` + `fullscreenClientJar264` 属性，内含 `overlay_26_4` 着色器覆盖层），不读取私有包；Gradle 命令加 `--no-daemon`，先 `formatSources` 再 `build`。稳定发布版本不使用 `SNAPSHOT` 或 GitHub Pre-release 标记。
 - 打包时用 Shadow `minimize` 只保留用到的 Keystone 类（根为 main 源码，Maven 坐标依赖如 ItemBridge 不裁剪）。核对：先 `./gradlew --no-daemon shadowJar --no-minimize-jar` 把不瘦身的 jar 另存，再 `build`，然后 `python -B <工作区>/tools/minimize_check.py dist/<jar> --full <不瘦身的 jar>` 须为 `0 problem(s)`。
 
 # 文件校验与恢复（Keystone 0.3.5）

@@ -7,7 +7,8 @@ import java.util.Map;
 
 /**
  * A parsed canvas page. {@code transition} is the page's fade-and-slide block with element
- * groups, or null when the page has no transition.
+ * groups, or null when the page has no transition. {@code footer} is an optional native bottom
+ * close button label (useful for scrollable tall canvases).
  */
 public record DialogTemplate(
         String id,
@@ -19,9 +20,36 @@ public record DialogTemplate(
         Map<String, List<String>> variables,
         List<TemplateElement> elements,
         Map<String, String> placeholders,
-        CanvasTransition.Config transition) {
+        CanvasTransition.Config transition,
+        String footer) {
 
-    /** No transition. */
+    /** No native footer button. */
+    public DialogTemplate(
+            String id,
+            String title,
+            int width,
+            int rows,
+            boolean hideFocus,
+            DialogCanvas.Skin background,
+            Map<String, List<String>> variables,
+            List<TemplateElement> elements,
+            Map<String, String> placeholders,
+            CanvasTransition.Config transition) {
+        this(
+                id,
+                title,
+                width,
+                rows,
+                hideFocus,
+                background,
+                variables,
+                elements,
+                placeholders,
+                transition,
+                null);
+    }
+
+    /** No transition or footer. */
     public DialogTemplate(
             String id,
             String title,
@@ -42,6 +70,7 @@ public record DialogTemplate(
                 variables,
                 elements,
                 placeholders,
+                null,
                 null);
     }
 

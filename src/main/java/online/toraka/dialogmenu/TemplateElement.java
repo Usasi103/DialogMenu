@@ -23,7 +23,50 @@ public record TemplateElement(
         int textSize,
         boolean bold,
         MenuImageRequest image,
-        List<SpriteCase> cases) {
+        List<SpriteCase> cases,
+        List<String> tooltip) {
+
+    /** Backwards-compatible constructor without tooltip. */
+    public TemplateElement(
+            String id,
+            String type,
+            int x,
+            int row,
+            int width,
+            int rows,
+            List<String> lines,
+            DialogCanvas.Skin sprite,
+            DialogCanvas.Skin selectedSprite,
+            int color,
+            MenuCondition condition,
+            MenuCondition selected,
+            String permission,
+            MenuReaction reaction,
+            int textSize,
+            boolean bold,
+            MenuImageRequest image,
+            List<SpriteCase> cases) {
+        this(
+                id,
+                type,
+                x,
+                row,
+                width,
+                rows,
+                lines,
+                sprite,
+                selectedSprite,
+                color,
+                condition,
+                selected,
+                permission,
+                reaction,
+                textSize,
+                bold,
+                image,
+                cases,
+                Collections.emptyList());
+    }
 
     /** The pre-reaction form: each {@code verb: argument} string becomes one plain step. */
     public TemplateElement(
@@ -63,7 +106,8 @@ public record TemplateElement(
                 textSize,
                 bold,
                 image,
-                cases);
+                cases,
+                Collections.emptyList());
     }
 
     /** Kotlin defaults: 8 px regular text, no image and no sprite cases. */
@@ -100,6 +144,7 @@ public record TemplateElement(
                 8,
                 false,
                 null,
+                Collections.emptyList(),
                 Collections.emptyList());
     }
 
@@ -140,6 +185,7 @@ public record TemplateElement(
                 textSize,
                 bold,
                 image,
-                cases);
+                cases,
+                tooltip);
     }
 }

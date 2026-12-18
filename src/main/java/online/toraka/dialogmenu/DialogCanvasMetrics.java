@@ -1,5 +1,6 @@
 package online.toraka.dialogmenu;
 
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
@@ -9,7 +10,10 @@ import net.kyori.adventure.text.Component;
 /** Compiled UI font metrics, spacing glyphs, slider glyph offsets, and text fitting for {@link DialogCanvas}. */
 final class DialogCanvasMetrics {
 
-    private static final Properties METRICS = loadMetrics();
+    private static final Int2IntOpenHashMap METRICS = loadMetrics();
+    private static final Component[] SPACE_CACHE = buildSpaceCache();
+    private static final Component HALF_PLUS = Component.text("\uE7F0").font(DialogCanvas.FONT);
+    private static final Component HALF_MINUS = Component.text("\uE7F1").font(DialogCanvas.FONT);
 
     private DialogCanvasMetrics() {}
 
@@ -23,7 +27,7 @@ final class DialogCanvasMetrics {
         return 0xE400 + offset + index * count + column;
     }
 
-    private static Properties loadMetrics() {
+    private static Int2IntOpenHashMap loadMetrics() {
         Properties properties = new Properties();
         try (InputStream input = DialogCanvas.class.getResourceAsStream("/ui-metrics.properties")) {
             Kt.requireNotNull(input, () -> "Missing compiled UI font metrics");
@@ -31,11 +35,33 @@ final class DialogCanvasMetrics {
         } catch (IOException error) {
             throw Kt.sneaky(error);
         }
-        return properties;
+        Int2IntOpenHashMap map = new Int2IntOpenHashMap(properties.size());
+        map.defaultReturnValue(Integer.MIN_VALUE);
+        for (String key : properties.stringPropertyNames()) {
+            if (key.startsWith("glyph.")) {
+                int glyph = Integer.parseInt(key.substring("glyph.".length()));
+                map.put(glyph, Integer.parseInt(properties.getProperty(key)));
+            }
+        }
+        return map;
+    }
+
+    private static Component[] buildSpaceCache() {
+        Component[] cache = new Component[1025];
+        for (int width = -512; width <= 512; width++) {
+            cache[width + 512] =
+                    Component.text(String.valueOf((char) (0xE800 + width + 512)))
+                            .font(DialogCanvas.FONT);
+        }
+        return cache;
     }
 
     static int glyphWidth(int glyph) {
-        return Integer.parseInt(METRICS.getProperty("glyph." + glyph));
+        int value = METRICS.get(glyph);
+        if (value == Integer.MIN_VALUE) {
+            throw new NumberFormatException("null");
+        }
+        return value;
     }
 
     static Component space(float width) {
@@ -46,18 +72,16 @@ final class DialogCanvasMetrics {
         if (fraction == 0f) {
             return result;
         }
-        String glyph = fraction > 0 ? "\uE7F0" : "\uE7F1";
-        return result.append(Component.text(glyph).font(DialogCanvas.FONT));
+        return result.append(fraction > 0 ? HALF_PLUS : HALF_MINUS);
     }
 
     static Component space(int width) {
         Kt.require(width >= -4096 && width <= 4096);
-        if (width < -512 || width > 512) {
-            int step = Math.max(-512, Math.min(512, width));
-            return space(step).append(space(width - step));
+        if (width >= -512 && width <= 512) {
+            return SPACE_CACHE[width + 512];
         }
-        return Component.text(String.valueOf((char) (0xE800 + width + 512)))
-                .font(DialogCanvas.FONT);
+        int step = Math.max(-512, Math.min(512, width));
+        return SPACE_CACHE[step + 512].append(space(width - step));
     }
 
     static int textWidth(String text, int textSize, boolean bold, Key font) {
@@ -68,13 +92,34 @@ final class DialogCanvasMetrics {
     }
 
     static String fit(String text, int pixels, int textSize, boolean bold, Key font) {
-        StringBuilder result = new StringBuilder();
-        for (int codepoint : text.codePoints().toArray()) {
-            String character = new String(Character.toChars(codepoint));
-            if (textWidth(result + character, textSize, bold, font) > pixels) {
+        StringBuilder result = new StringBuilder(text.length());
+        if (textSize == 8) {
+            float accumulated = 0f;
+            for (int i = 0; i < text.length(); ) {
+                int codepoint = text.codePointAt(i);
+                int chars = Character.charCount(codepoint);
+                float next = accumulated + LabelMetrics.width(codepoint, font, bold);
+                if ((int) Math.ceil(next) > pixels) {
+                    break;
+                }
+                accumulated = next;
+                result.append(text, i, i + chars);
+                i += chars;
+            }
+            return result.toString();
+        }
+        int accumulated = 0;
+        for (int i = 0; i < text.length(); ) {
+            int codepoint = text.codePointAt(i);
+            int chars = Character.charCount(codepoint);
+            String piece = text.substring(i, i + chars);
+            int next = accumulated + TitleFont.width(piece, textSize) + (bold ? chars : 0);
+            if (next > pixels) {
                 break;
             }
-            result.append(character);
+            accumulated = next;
+            result.append(piece);
+            i += chars;
         }
         return result.toString();
     }

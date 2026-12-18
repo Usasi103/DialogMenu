@@ -106,6 +106,7 @@ public final class MenuDialog {
             }
         }
         SESSIONS.clear();
+        lootBeamHandles = null;
     }
 
     public static void reloaded() {
@@ -667,26 +668,67 @@ public final class MenuDialog {
         return MenuPlaceholders.resolve(player, token);
     }
 
+    private static final class LootBeamHandles {
+        final Plugin plugin;
+        final Object instance;
+        final java.lang.invoke.MethodHandle peek;
+        final java.lang.invoke.MethodHandle getBeams;
+        final java.lang.invoke.MethodHandle getSounds;
+
+        LootBeamHandles(Plugin plugin) throws ReflectiveOperationException {
+            this.plugin = plugin;
+            Class<?> cache =
+                    plugin.getClass()
+                            .getClassLoader()
+                            .loadClass("online.toraka.lootbeam.data.PrefsCache");
+            java.lang.invoke.MethodHandles.Lookup lookup =
+                    java.lang.invoke.MethodHandles.publicLookup();
+            this.instance = cache.getField("INSTANCE").get(null);
+            java.lang.reflect.Method peekMethod = cache.getMethod("peek", UUID.class);
+            Class<?> prefsType = peekMethod.getReturnType();
+            this.peek = lookup.unreflect(peekMethod).bindTo(this.instance);
+            this.getBeams = lookup.unreflect(prefsType.getMethod("getBeams"));
+            this.getSounds = lookup.unreflect(prefsType.getMethod("getSounds"));
+        }
+    }
+
+    private static volatile LootBeamHandles lootBeamHandles;
+
     private static String expandText(Player player, String template) {
-        String expanded =
-                Kt.replace(
-                        EXPANDABLE,
-                        template,
-                        match -> {
-                            switch (match.group()) {
-                                case "{player}":
-                                    return player.getName();
-                                case "{uuid}":
-                                    return player.getUniqueId().toString();
-                                case "{ping}":
-                                    return String.valueOf(player.getPing());
-                                case "{world}":
-                                    return player.getWorld().getName();
-                                default:
-                                    String value = papi(player, match.group());
-                                    return value != null ? value : message(player, "unavailable");
-                            }
-                        });
+        String expanded = template;
+        if (template.indexOf('%') >= 0 || template.indexOf('{') >= 0) {
+            expanded =
+                    Kt.replace(
+                            EXPANDABLE,
+                            template,
+                            match -> {
+                                switch (match.group()) {
+                                    case "{player}":
+                                        return player.getName();
+                                    case "{uuid}":
+                                        return player.getUniqueId().toString();
+                                    case "{ping}":
+                                        return String.valueOf(player.getPing());
+                                    case "{world}":
+                                        return player.getWorld().getName();
+                                    default:
+                                        String value = papi(player, match.group());
+                                        return value != null
+                                                ? value
+                                                : message(player, "unavailable");
+                                }
+                            });
+        }
+        boolean hasControl = false;
+        for (int i = 0; i < expanded.length(); i++) {
+            if (Character.isISOControl(expanded.charAt(i))) {
+                hasControl = true;
+                break;
+            }
+        }
+        if (!hasControl) {
+            return expanded;
+        }
         StringBuilder result = new StringBuilder(expanded.length());
         for (int i = 0; i < expanded.length(); i++) {
             char character = expanded.charAt(i);
@@ -695,28 +737,29 @@ public final class MenuDialog {
         return result.toString();
     }
 
-    /** Reads the selected LootBeam provider preferences by reflection (class name frozen). */
+    /** Reads the selected LootBeam provider preferences via cached MethodHandles (class name frozen). */
     private static Boolean lootState(Player player, String getter) {
         try {
             Plugin plugin = EffectPlugins.provider("LootBeam");
-            if (plugin == null) {
+            if (plugin == null || !plugin.isEnabled()) {
                 return null;
             }
-            if (!plugin.isEnabled()) {
-                return null;
+            LootBeamHandles handles = lootBeamHandles;
+            if (handles == null || handles.plugin != plugin) {
+                handles = new LootBeamHandles(plugin);
+                lootBeamHandles = handles;
             }
-            Class<?> cache =
-                    plugin.getClass()
-                            .getClassLoader()
-                            .loadClass("online.toraka.lootbeam.data.PrefsCache");
-            Object prefs =
-                    cache.getMethod("peek", UUID.class)
-                            .invoke(cache.getField("INSTANCE").get(null), player.getUniqueId());
+            Object prefs = handles.peek.invoke(player.getUniqueId());
             if (prefs == null) {
                 return null;
             }
-            return (Boolean) prefs.getClass().getMethod(getter).invoke(prefs);
-        } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
+            return "getBeams".equals(getter)
+                    ? (Boolean) handles.getBeams.invoke(prefs)
+                    : (Boolean) handles.getSounds.invoke(prefs);
+        } catch (Throwable error) {
+            if (error instanceof Error err && !(err instanceof LinkageError)) {
+                throw err;
+            }
             return null;
         }
     }

@@ -57,6 +57,7 @@ Dialog 菜单使用配置中的原始画布尺寸。显示不全时，可在 Min
 | 首领演示 | `/dmenu open demo-boss` | 首领介绍、难度选择与进入确认 |
 | 全屏演示 | `/dmenu open demo-fullscreen` | 本地黄色光标、四角按钮、点击与返回 Dialog；先配置 fullscreen.yml |
 | 任务演示 | `/dmenu open demo-quests` | 任务分类、分页、详情与模拟领取 |
+| 任务树滚动演示 | `/dmenu open demo-quest-tree` | 44 行原生滚轮上下滑动任务树、圆框/连线、原版 Tooltip 与未知任务问号隐藏 |
 | 环绕／路线镜头 | `/dmenu open demo-camera` / `/dmenu open demo-camera-path` | 带贴图的建筑外观示例、材质选择、翻页与自动镜头 |
 | 转场演示 | `/dmenu open demo-transition` | 画布元素分组淡入位移入场，换页和 × 关闭前播放离场 |
 
@@ -66,12 +67,12 @@ Dialog 菜单使用配置中的原始画布尺寸。显示不全时，可在 Min
 
 ## 安装
 
-**DialogMenu 0.2.10** 面向 **Paper / 原版客户端 26.3**，使用 Java 25 构建并运行服务器，主源码输出 Java 21 字节码。菜单皮肤需要配套资源包，玩家使用原版客户端即可；旧的 1.21.11 / 26.2 验证记录见[历史兼容记录](docs/development/PAPER-1.21.11.md)。
+**DialogMenu 0.2.14** 面向 **Paper / 原版客户端 26.3 与 26.4**，使用 Java 25 构建并运行服务器，主源码输出 Java 21 字节码。菜单皮肤需要配套资源包，玩家使用原版客户端即可；旧的 1.21.11 / 26.2 验证记录见[历史兼容记录](docs/development/PAPER-1.21.11.md)。
 
-源码为 Java，共享库 Keystone 已打包在插件内。全屏通过匹配 26.3 的 NMS 和资源包实现，不需要额外全屏插件或 TorakaHud。现有菜单升级前必须在第一个配置项补上 `MenuType: dialog`；Version 3 全局 config.yml 不加该字段。具体测试边界见[发布验证](RELEASE-VALIDATION.md)。
+源码为 Java，共享库 Keystone 已打包在插件内。全屏通过匹配 26.3 / 26.4 的 NMS 和统一资源包（内含 `overlay_26_4` 着色器层）实现，不需要额外全屏插件或 TorakaHud。默认全屏菜单直接复用 `config.yml` 中 CraftEngine / ItemsAdder / Nexo / Oraxen 等统一资源包发包，不再强制启动独立 HTTP 服务。现有菜单升级前必须在第一个配置项补上 `MenuType: dialog`；Version 3 全局 config.yml 不加该字段。具体测试边界见[发布验证](RELEASE-VALIDATION.md)。
 
-1. 将插件 JAR 放入服务器的 `plugins` 目录。0.1.21 起已内置配套资源，启动时导出到 `plugins/DialogMenu/resourcepack/DialogMenu-resourcepack.zip`。
-2. 新安装默认使用 `ResourcePack.Provider: Auto`，按 **CraftEngine → ItemsAdder → Nexo → Oraxen** 的顺序选择已启用的资源管理插件，并将资源放入其源目录。再次启动会更新由 DialogMenu 管理的文件，保留服主修改过的文件；冲突会在控制台列出。
+1. 将插件 JAR 放入服务器的 `plugins` 目录。启动时自动导出统一资源包到 `plugins/DialogMenu/resourcepack/DialogMenu-resourcepack.zip`。
+2. 新安装默认使用 `ResourcePack.Provider: Auto`，按 **CraftEngine → ItemsAdder → Nexo → Oraxen** 的顺序选择已启用的资源管理插件，并将匹配当前服务端 MC 版本的资源自动写入其源目录；也可显式指定 `Provider: ItemsAdder / Nexo / Oraxen`，或像 BetterHud 一样用 `OutputPath` + `OutputType: folder|zip` 自定义输出路径。再次启动会更新由 DialogMenu 管理的文件，保留服主修改过的文件；冲突会在控制台列出。
 3. 按控制台提示让所选插件重新构建并发送资源包。没有这些插件时，可手动启用导出的 ZIP，或配置 URL / External 发送方式。自动复制资源不会替代资源包的构建、托管和客户端加载；与 BetterHud 共用时仍需保留其原包并合并资源。
 4. 玩家加载资源包后，用 `/dmenu` 或 `/settings` 打开默认菜单。新安装默认关闭加载回执检查；已配置的 CraftEngine / URL / External 方式及检查开关会保留。
 

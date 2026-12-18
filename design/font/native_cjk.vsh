@@ -1,7 +1,6 @@
 // Public menu typography. Only explicit negative-X bands in orthographic GUI text opt in.
 // Runs after the vanilla text and fullscreen hooks; world text and HUD coordinates pass through.
 void dm_native_cjk_vertex() {
-#ifdef IS_GUI
     if (ProjMat[3][3] < 0.5) return;
     int band = int(floor((-Position.x + 8192.0) / 16384.0));
     if (band < 200 || band >= 276) return;
@@ -26,5 +25,4 @@ void dm_native_cjk_vertex() {
     position.y += 7.0 - ascent + local.y * (scale - 1.0);
     if (italic) position.x += 1.0 - 0.25 * (7.0 - ascent + local.y / 8.0 * paddedHeight);
     gl_Position = ProjMat * ModelViewMat * vec4(position, 1.0);
-#endif
 }

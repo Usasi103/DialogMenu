@@ -3,7 +3,6 @@
 layout(location = 8) flat out float dmAnimationAlpha;
 void dm_animation_vertex() {
     dmAnimationAlpha = -1.0;
-#ifdef IS_GUI
     if (ProjMat[3][3] < 0.5) return;
     int band = int(floor(-Position.x / 16384.0 + 0.5));
     ivec3 code = ivec3(round(Color.rgb * 255.0));
@@ -53,5 +52,4 @@ void dm_animation_vertex() {
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
     vertexColor = vec4(1.0, 1.0, 1.0, Color.a);
     dmAnimationAlpha = alpha;
-#endif
 }
